@@ -1,11 +1,13 @@
 import {
     useCallback,
     useMemo,
+    useState,
 } from 'react';
 import { AddFillIcon } from '@ifrc-go/icons';
 import {
     Button,
     Container,
+    ListView,
     Pager,
     Table,
 } from '@ifrc-go/ui';
@@ -14,12 +16,12 @@ import {
     createStringColumn,
 } from '@ifrc-go/ui/utils';
 
+import CategoryModal, { type Props as CategoryModalProps } from '#components/CategoryModal';
 import EditDeleteActions, { type Props as EditDeleteActionsProps } from '#components/EditDeleteActions';
 import {
-    type PmerReportCategory,
-    type PmerReportDocumentType,
     type PmerReportsQuery,
     useDeletePmerReportMutation,
+    usePmerOptionsQuery,
     usePmerReportsQuery,
 } from '#generated/types/graphql';
 import useAlert from '#hooks/useAlert';
@@ -37,8 +39,8 @@ type PmerListItem = NonNullable<NonNullable<PmerReportsQuery['pmerReports']>['re
 export interface PmerFilterType {
     search: string | undefined;
     region: string | undefined;
-    category: PmerReportCategory | undefined;
-    reportType: PmerReportDocumentType | undefined;
+    category: string | undefined;
+    reportType: string | undefined;
 }
 
 const defaultFilter: PmerFilterType = {
@@ -66,6 +68,11 @@ function Pmer() {
     const alert = useAlert();
     const navigate = useRouting();
 
+    const [modalVariant, setModalVariant] = useState<CategoryModalProps['variant']>();
+    const [{ data: optionsData }] = usePmerOptionsQuery();
+    const categoryOptions = optionsData?.pmerCategories.results;
+    const reportTypeOptions = optionsData?.pmerDocumentTypes.results;
+
     const queryVariables = useMemo(() => ({
         pagination: {
             limit,
@@ -74,8 +81,8 @@ function Pmer() {
         filters: {
             search: filter.search || undefined,
             regionId: filter.region || undefined,
-            category: filter.category || undefined,
-            reportType: filter.reportType || undefined,
+            categoryId: filter.category || undefined,
+            reportTypeId: filter.reportType || undefined,
         },
     }), [limit, offset, filter]);
 
@@ -122,12 +129,12 @@ function Pmer() {
         createStringColumn<PmerListItem, string | number>(
             'category',
             'Report Category',
-            (item) => item.categoryDisplay,
+            (item) => item.category.name,
         ),
         createStringColumn<PmerListItem, string | number>(
             'reportType',
             'Report Type',
-            (item) => item.reportTypeDisplay,
+            (item) => item.reportType.name,
         ),
         createStringColumn<PmerListItem, string | number>(
             'department',
@@ -167,6 +174,10 @@ function Pmer() {
         navigate('createPmer');
     }, [navigate]);
 
+    const handleModalClose = useCallback(() => {
+        setModalVariant(undefined);
+    }, []);
+
     return (
         <Container
             withPadding
@@ -178,17 +189,35 @@ function Pmer() {
                     onChange={setFilterField}
                     onReset={resetFilter}
                     filtered={filtered}
+                    categoryOptions={categoryOptions}
+                    reportTypeOptions={reportTypeOptions}
                 />
             )}
             headerActions={(
-                <Button
-                    name={undefined}
-                    onClick={handleCreateClick}
-                    before={(<AddFillIcon />)}
-                    styleVariant="filled"
-                >
-                    Create
-                </Button>
+                <ListView>
+                    <Button
+                        name="pmerCategory"
+                        onClick={setModalVariant}
+                        styleVariant="outline"
+                    >
+                        View Category
+                    </Button>
+                    <Button
+                        name="pmerDocumentType"
+                        onClick={setModalVariant}
+                        styleVariant="outline"
+                    >
+                        View Report Type
+                    </Button>
+                    <Button
+                        name={undefined}
+                        onClick={handleCreateClick}
+                        before={(<AddFillIcon />)}
+                        styleVariant="filled"
+                    >
+                        Create
+                    </Button>
+                </ListView>
             )}
             footerActions={(
                 <Pager
@@ -206,6 +235,12 @@ function Pmer() {
                 filtered={filtered}
                 pending={fetching}
             />
+            {modalVariant && (
+                <CategoryModal
+                    variant={modalVariant}
+                    onClose={handleModalClose}
+                />
+            )}
         </Container>
     );
 }

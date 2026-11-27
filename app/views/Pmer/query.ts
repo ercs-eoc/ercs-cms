@@ -7,10 +7,14 @@ const PMER_REPORTS = gql`
             results {
                 id
                 title
-                category
-                categoryDisplay
-                reportType
-                reportTypeDisplay
+                category {
+                    id
+                    name
+                }
+                reportType {
+                    id
+                    name
+                }
                 department
                 project
                 visibility
@@ -25,14 +29,35 @@ const PMER_REPORTS = gql`
     }
 `;
 
+const PMER_OPTIONS = gql`
+    query PmerOptions {
+        pmerCategories {
+            results {
+                id
+                name
+            }
+        }
+        pmerDocumentTypes {
+            results {
+                id
+                name
+            }
+        }
+    }
+`;
+
 const PMER_REPORT_DETAIL = gql`
     query PmerReportDetail($id: ID!) {
         pmerReport(id: $id) {
             id
             title
             description
-            category
-            reportType
+            category {
+                id
+            }
+            reportType {
+                id
+            }
             department
             project
             visibility

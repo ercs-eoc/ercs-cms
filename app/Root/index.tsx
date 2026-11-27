@@ -7,7 +7,10 @@ import { Cookies } from 'react-cookie';
 import { Outlet } from 'react-router';
 import { AlertContainer } from '@ifrc-go/ui';
 import { AlertContext } from '@ifrc-go/ui/contexts';
-import { cacheExchange } from '@urql/exchange-graphcache';
+import {
+    cacheExchange,
+    type UpdateResolver,
+} from '@urql/exchange-graphcache';
 import {
     Client,
     fetchExchange,
@@ -33,6 +36,16 @@ const COOKIE_NAME = `ERCS-${environment}-CSRFTOKEN`;
 const GRAPHQL_ENDPOINT = `${api}/graphql/`;
 
 const cookies = new Cookies();
+
+function invalidateQueryFields(...fieldNames: string[]): UpdateResolver {
+    return (_result, _args, cache) => {
+        cache.inspectFields('Query')
+            .filter((field) => fieldNames.includes(field.fieldName))
+            .forEach((field) => {
+                cache.invalidate('Query', field.fieldName, field.arguments);
+            });
+    };
+}
 const gqlClient = new Client({
     url: GRAPHQL_ENDPOINT,
     exchanges: [
@@ -42,13 +55,13 @@ const gqlClient = new Client({
                     logout: (_result, _args, cache) => {
                         cache.updateQuery({ query: ME_QUERY }, () => ({ me: null }));
                     },
-                    bulkUpdateExternalDashboards: (_result, _args, cache) => {
-                        cache.inspectFields('Query')
-                            .filter((field) => field.fieldName === 'externalDashboards')
-                            .forEach((field) => {
-                                cache.invalidate('Query', field.fieldName, field.arguments);
-                            });
-                    },
+                    bulkUpdateExternalDashboards: invalidateQueryFields('externalDashboards'),
+                    createThematicArea: invalidateQueryFields('thematicAreas'),
+                    deleteThematicArea: invalidateQueryFields('thematicAreas', 'reports'),
+                    createPmerCategory: invalidateQueryFields('pmerCategories'),
+                    deletePmerCategory: invalidateQueryFields('pmerCategories'),
+                    createPmerDocumentType: invalidateQueryFields('pmerDocumentTypes'),
+                    deletePmerDocumentType: invalidateQueryFields('pmerDocumentTypes'),
                 },
             },
         }),
@@ -88,8 +101,6 @@ function RootContent() {
         dashboardPage: globalEnumsData?.enums.DashboardPage,
         reportContentType: globalEnumsData?.enums.ReportContentType,
         reportVisibility: globalEnumsData?.enums.ReportVisibility,
-        pmerReportCategory: globalEnumsData?.enums.PmerReportCategory,
-        pmerReportDocumentType: globalEnumsData?.enums.PmerReportDocumentType,
     }), [globalEnumsData]);
 
     return (

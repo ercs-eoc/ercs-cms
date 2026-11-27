@@ -35,10 +35,10 @@ import RegionSelectInput from '#components/RegionSelectInput';
 import {
     AdminAreaLevel,
     type PmerReportCreateInput,
-    PmerReportDocumentType,
     type PmerReportUpdateInput,
     ReportVisibility,
     useCreatePmerReportMutation,
+    usePmerOptionsQuery,
     usePmerReportDetailQuery,
     useUpdatePmerReportMutation,
 } from '#generated/types/graphql';
@@ -48,8 +48,10 @@ import useRouting from '#hooks/useRouting';
 import {
     ACCEPTED_PMER_FILE_TYPES,
     errorMessage,
+    idSelector,
     keySelector,
     labelSelector,
+    nameSelector,
     transformToFormError,
 } from '#utils/common';
 
@@ -118,29 +120,14 @@ function PmerForm() {
 
     const pending = creating || updating || detailFetching;
 
-    const {
-        reportVisibility: visibilityOptions,
-        pmerReportCategory: categoryOptions,
-        pmerReportDocumentType: reportTypeOptions,
-    } = useGlobalEnums();
+    const { reportVisibility: visibilityOptions } = useGlobalEnums();
+    const [{ data: optionsData }] = usePmerOptionsQuery();
+    const categoryOptions = optionsData?.pmerCategories.results;
+    const reportTypeOptions = optionsData?.pmerDocumentTypes.results;
 
     const fileName = value.file instanceof File
         ? value.file.name
         : detailData?.pmerReport?.file?.name?.split('/').pop();
-
-    const handleReportTypeChange = useCallback(
-        (reportType: PmerReportDocumentType | undefined, name: 'reportType') => {
-            setFieldValue(reportType, name);
-            setFieldValue(
-                reportType === PmerReportDocumentType.AnnualPlan
-                    || reportType === PmerReportDocumentType.AnnualReport
-                    ? ReportVisibility.Private
-                    : ReportVisibility.Public,
-                'visibility',
-            );
-        },
-        [setFieldValue],
-    );
 
     const handleFileChange = useCallback(
         (file: File | undefined, name: 'file') => {
@@ -219,12 +206,16 @@ function PmerForm() {
         }
         const {
             region,
+            category,
+            reportType,
             ...otherValues
         } = removeNull(detailData.pmerReport);
 
         delete (otherValues as { file?: unknown }).file;
         setValue({
             ...otherValues,
+            category: category?.id,
+            reportType: reportType?.id,
             region: region?.id,
         });
     }, [detailData, setValue]);
@@ -306,8 +297,8 @@ function PmerForm() {
                         value={value.category}
                         onChange={setFieldValue}
                         options={categoryOptions}
-                        keySelector={keySelector}
-                        labelSelector={labelSelector}
+                        keySelector={idSelector}
+                        labelSelector={nameSelector}
                         error={error?.category}
                         disabled={pending}
                     />
@@ -320,10 +311,10 @@ function PmerForm() {
                     <SelectInput
                         name="reportType"
                         value={value.reportType}
-                        onChange={handleReportTypeChange}
+                        onChange={setFieldValue}
                         options={reportTypeOptions}
-                        keySelector={keySelector}
-                        labelSelector={labelSelector}
+                        keySelector={idSelector}
+                        labelSelector={nameSelector}
                         error={error?.reportType}
                         disabled={pending}
                     />

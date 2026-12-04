@@ -446,6 +446,7 @@ function DataAndReportsForm() {
                         description="Select the region"
                     >
                         <RegionSelectInput
+                            scoped
                             name="region"
                             level={AdminAreaLevel.Region}
                             value={value.region}

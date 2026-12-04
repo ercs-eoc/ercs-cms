@@ -10,6 +10,7 @@ const DOCUMENTS = gql`
                 title
                 reportType
                 reportTypeDisplay
+                regionId
             }
             totalCount
         }

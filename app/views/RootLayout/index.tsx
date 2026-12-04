@@ -26,6 +26,7 @@ export const ME_QUERY = gql`
         me {
             role
             regionId
+            canAccessCms
             mfaEnabled
             isActive
             id
@@ -40,17 +41,18 @@ function RootLayout() {
     use(fetchHealth);
     const { authenticated, setUser } = use(UserContext);
     const [{ fetching, data }] = useMeQuery();
+    const me = data?.me?.canAccessCms ? data.me : undefined;
 
     useEffect(() => {
         if (fetching) {
             return;
         }
-        if (isDefined(data?.me)) {
-            setUser(data.me);
+        if (isDefined(me)) {
+            setUser(me);
         }
-    }, [fetching, data, setUser]);
+    }, [fetching, me, setUser]);
 
-    if (fetching || (isDefined(data?.me) && !authenticated)) {
+    if (fetching || (isDefined(me) && !authenticated)) {
         return (
             <PreloadMessage>
                 Checking user session..

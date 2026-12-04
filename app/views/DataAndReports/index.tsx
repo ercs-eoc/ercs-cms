@@ -176,6 +176,7 @@ function DataAndReports() {
                 onDelete: onDeleteClick,
                 itemTitle: datum.title,
                 to: 'editDataAndReports',
+                regionId: datum.regionId ?? null,
             }),
             { columnWidth: 150 },
         ),

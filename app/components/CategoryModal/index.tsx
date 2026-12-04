@@ -1,4 +1,5 @@
 import {
+    use,
     useCallback,
     useMemo,
     useState,
@@ -35,6 +36,7 @@ import {
     useQuery,
 } from 'urql';
 
+import UserContext from '#contexts/UserContext';
 import {
     CreatePmerCategoryDocument,
     type CreatePmerCategoryMutation,
@@ -81,6 +83,10 @@ import {
     idSelector,
     type ServerError,
 } from '#utils/common';
+import {
+    ADMIN_ROLES,
+    hasRole,
+} from '#utils/permissions';
 
 function typed<Result, Variables extends AnyVariables>(doc: DocumentInput) {
     return doc as TypedDocumentNode<Result, Variables>;
@@ -177,6 +183,9 @@ function CategoryActions(props: CategoryActionsProps) {
         disabled,
     } = props;
 
+    const { user } = use(UserContext);
+    const canDelete = hasRole(user?.role, ADMIN_ROLES);
+
     return (
         <InlineLayout
             after={(
@@ -196,18 +205,20 @@ function CategoryActions(props: CategoryActionsProps) {
                     >
                         <EditTwoLineIcon />
                     </Button>
-                    <Button
-                        name={id}
-                        aria-label={`Delete ${label}`}
-                        title={`Delete ${label}`}
-                        styleVariant="transparent"
-                        colorVariant="text"
-                        spacing="3xs"
-                        onClick={onDelete}
-                        disabled={disabled}
-                    >
-                        <DeleteBinLineIcon />
-                    </Button>
+                    {canDelete && (
+                        <Button
+                            name={id}
+                            aria-label={`Delete ${label}`}
+                            title={`Delete ${label}`}
+                            styleVariant="transparent"
+                            colorVariant="text"
+                            spacing="3xs"
+                            onClick={onDelete}
+                            disabled={disabled}
+                        >
+                            <DeleteBinLineIcon />
+                        </Button>
+                    )}
                 </ListView>
             )}
         />

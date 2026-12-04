@@ -165,6 +165,7 @@ function Pmer() {
                 onDelete: handleDeleteClick,
                 itemTitle: datum.title,
                 to: 'editPmer',
+                regionId: datum.region?.id ?? null,
             }),
             { columnWidth: 150 },
         ),

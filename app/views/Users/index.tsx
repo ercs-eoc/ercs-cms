@@ -1,4 +1,5 @@
 import {
+    use,
     useCallback,
     useMemo,
 } from 'react';
@@ -21,6 +22,7 @@ import DateTime, { type DateTimeProps } from '#components/DateTime';
 import EditDeleteActions, { type Props as EditDeleteActionsProps } from '#components/EditDeleteActions';
 import Link from '#components/Link';
 import StatusCell from '#components/StatusCell';
+import UserContext from '#contexts/UserContext';
 import {
     AdminAreaLevel,
     useDeleteUserMutation,
@@ -37,6 +39,7 @@ import {
     getErrorMessage,
     idSelector,
 } from '#utils/common';
+import { isRegionalRole } from '#utils/permissions';
 
 import UserListFilters from './UserListFilters';
 
@@ -83,6 +86,7 @@ const defaultFilter: UsersFilterType = {
 };
 
 function UsersList() {
+    const { user: currentUser } = use(UserContext);
     const {
         filter,
         rawFilter,
@@ -206,10 +210,12 @@ function UsersList() {
                     itemTitle: datum.fullName,
                     to: 'editUser',
                     deleteMode: 'deactivate',
+                    withoutDelete: datum.id === currentUser?.id,
+                    regionId: isRegionalRole(datum.role) ? (datum.regionId ?? null) : null,
                 }),
                 { columnWidth: 150 },
             ),
-    ], [onDeleteClick, regionMap]);
+    ], [onDeleteClick, regionMap, currentUser?.id]);
 
     const handleCreateClick = useCallback(() => {
         navigate('createUser');

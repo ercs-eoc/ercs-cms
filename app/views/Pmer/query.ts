@@ -31,13 +31,13 @@ const PMER_REPORTS = gql`
 
 const PMER_OPTIONS = gql`
     query PmerOptions {
-        pmerCategories {
+        pmerCategories(pagination: { limit: 100 }) {
             results {
                 id
                 name
             }
         }
-        pmerDocumentTypes {
+        pmerDocumentTypes(pagination: { limit: 100 }) {
             results {
                 id
                 name

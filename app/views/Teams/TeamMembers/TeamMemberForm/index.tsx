@@ -290,6 +290,7 @@ function TeamMemberForm() {
                     withAsteriskOnTitle
                 >
                     <RegionSelectInput
+                        scoped
                         name="region"
                         level={AdminAreaLevel.Region}
                         value={value.region}

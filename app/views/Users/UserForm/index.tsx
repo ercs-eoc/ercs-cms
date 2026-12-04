@@ -1,4 +1,5 @@
 import {
+    use,
     useCallback,
     useEffect,
     useMemo,
@@ -29,10 +30,12 @@ import {
 } from '@togglecorp/toggle-form';
 
 import RegionSelectInput from '#components/RegionSelectInput';
+import UserContext from '#contexts/UserContext';
 import {
     AdminAreaLevel,
     useCreateUserMutation,
     type UserCreateInput,
+    UserRole,
     type UserUpdateInput,
     useUpdateUserMutation,
     useUserDetailQuery,
@@ -48,13 +51,14 @@ import {
     transformToFormError,
     valueSelector,
 } from '#utils/common';
+import { isRegionalRole } from '#utils/permissions';
 
 type PartialFormType = PartialForm<UserCreateInput>;
 type FormSchema = ObjectSchema<PartialFormType>;
 type FormSchemaFields = ReturnType<FormSchema['fields']>;
 
 const getUserSchema = (isCreate: boolean): FormSchema => ({
-    fields: (): FormSchemaFields => ({
+    fields: (value): FormSchemaFields => ({
         email: {
             required: true,
             requiredValidation: requiredStringCondition,
@@ -67,11 +71,15 @@ const getUserSchema = (isCreate: boolean): FormSchema => ({
             required: isCreate,
             requiredValidation: requiredStringCondition,
         },
-        role: {},
-        region: {
+        role: {
             required: true,
-            requiredValidation: requiredStringCondition,
         },
+        ...(isRegionalRole(value?.role) ? {
+            region: {
+                required: true,
+                requiredValidation: requiredStringCondition,
+            },
+        } : {}),
         isActive: {},
     }),
 });
@@ -101,9 +109,17 @@ function UserForm() {
         pause: isNotDefined(id),
     });
 
+    const { user: currentUser } = use(UserContext);
+    const isSelf = isDefined(id) && id === currentUser?.id;
     const {
-        userRole: roleOptions,
+        userRole: allRoleOptions,
     } = useGlobalEnums();
+
+    const roleOptions = useMemo(() => (
+        currentUser?.role === UserRole.RegionalAdmin
+            ? allRoleOptions?.filter((option) => isRegionalRole(option.key))
+            : allRoleOptions
+    ), [currentUser?.role, allRoleOptions]);
 
     const [{ fetching: createPending }, createUserMutate] = useCreateUserMutation();
     const [{ fetching: updatePending }, updateUserMutate] = useUpdateUserMutation();
@@ -130,9 +146,11 @@ function UserForm() {
         if (isNotDefined(id)) {
             return;
         }
-        const updatePayload = Object.fromEntries(
-            Object.entries(removeNull(mutationData)).filter(([key]) => key !== 'email'),
-        ) as UserUpdateInput;
+        const updatePayload = {
+            ...removeNull(mutationData),
+            email: undefined,
+            region: mutationData.region ?? null,
+        } as UserUpdateInput;
 
         const res = await updateUserMutate({ id, data: updatePayload });
         const result = res.data?.updateUser;
@@ -256,6 +274,7 @@ function UserForm() {
                 <InputSection
                     title="Role"
                     description="Choose the user's role to define permissions."
+                    withAsteriskOnTitle
                 >
                     <SelectInput
                         name="role"
@@ -268,20 +287,23 @@ function UserForm() {
                         disabled={pending}
                     />
                 </InputSection>
-                <InputSection
-                    title="Region"
-                    description="Select the region"
-                    withAsteriskOnTitle
-                >
-                    <RegionSelectInput
-                        name="region"
-                        level={AdminAreaLevel.Region}
-                        value={value.region}
-                        onChange={setFieldValue}
-                        error={error?.region}
-                        disabled={pending}
-                    />
-                </InputSection>
+                {isRegionalRole(value.role) && (
+                    <InputSection
+                        title="Region"
+                        description="Select the region"
+                        withAsteriskOnTitle
+                    >
+                        <RegionSelectInput
+                            scoped
+                            name="region"
+                            level={AdminAreaLevel.Region}
+                            value={value.region}
+                            onChange={setFieldValue}
+                            error={error?.region}
+                            disabled={pending}
+                        />
+                    </InputSection>
+                )}
                 <InputSection
                     title="Status"
                     description="Select the status for the user"
@@ -293,8 +315,10 @@ function UserForm() {
                         options={statusOptions}
                         keySelector={valueSelector}
                         labelSelector={labelSelector}
-                        error={error?.isActive}
-                        disabled={pending}
+                        error={isSelf
+                            ? 'You cannot deactivate your own account'
+                            : error?.isActive}
+                        disabled={pending || isSelf}
                     />
                 </InputSection>
             </ListView>

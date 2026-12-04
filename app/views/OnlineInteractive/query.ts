@@ -9,6 +9,7 @@ const ONLINE_INTERACTIVES = gql`
                 createdAt
                 title
                 updatedAt
+                regionId
             }
             totalCount
         }

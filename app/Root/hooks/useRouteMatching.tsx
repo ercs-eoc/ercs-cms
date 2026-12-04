@@ -4,13 +4,14 @@ import { generatePath } from 'react-router';
 import UserContext from '#contexts/UserContext';
 import type { RouteKeys } from '#root/config/routes';
 import routes from '#root/config/routes';
+import { canAccessRoute } from '#utils/permissions';
 
 export interface Attrs {
     [key: string]: string | undefined;
 }
 
 function useRouteMatching(routeKey: RouteKeys, attrs?: Attrs) {
-    const { authenticated } = use(UserContext);
+    const { authenticated, user } = use(UserContext);
 
     const to = routes[routeKey];
 
@@ -28,6 +29,10 @@ function useRouteMatching(routeKey: RouteKeys, attrs?: Attrs) {
     }
 
     if (visibility === 'is-authenticated' && !authenticated) {
+        return undefined;
+    }
+
+    if (!canAccessRoute(to, user?.role)) {
         return undefined;
     }
 

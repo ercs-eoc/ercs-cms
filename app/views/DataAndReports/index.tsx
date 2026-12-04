@@ -74,10 +74,7 @@ function DataAndReports() {
 
     const [categoryModalShown, setCategoryModalShown] = useState(false);
 
-    const [
-        { data: thematicAreasData },
-        reExecuteThematicAreas,
-    ] = useThematicAreasQuery();
+    const [{ data: thematicAreasData }] = useThematicAreasQuery();
 
     const queryVariables = useMemo(() => ({
         pagination: {
@@ -179,6 +176,7 @@ function DataAndReports() {
                 onDelete: onDeleteClick,
                 itemTitle: datum.title,
                 to: 'editDataAndReports',
+                regionId: datum.regionId ?? null,
             }),
             { columnWidth: 150 },
         ),
@@ -190,9 +188,6 @@ function DataAndReports() {
     const handleCategoryModalClose = useCallback(() => {
         setCategoryModalShown(false);
     }, []);
-    const handleCategoriesChange = useCallback(() => {
-        reExecuteThematicAreas({ requestPolicy: 'network-only' });
-    }, [reExecuteThematicAreas]);
     const handleCreateClick = useCallback(() => {
         navigate('createDataAndReports');
     }, [navigate]);
@@ -248,8 +243,8 @@ function DataAndReports() {
             />
             {categoryModalShown && (
                 <CategoryModal
+                    variant="thematicArea"
                     onClose={handleCategoryModalClose}
-                    onCategoriesChange={handleCategoriesChange}
                 />
             )}
         </Container>

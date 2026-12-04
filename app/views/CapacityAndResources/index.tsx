@@ -149,6 +149,7 @@ function CapacityAndResourcesList() {
                 onDelete: handleDeleteClick,
                 itemTitle: datum.title,
                 to: 'editResources',
+                regionId: datum.regionId ?? null,
             }),
             { columnWidth: 150 },
         ),

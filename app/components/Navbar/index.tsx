@@ -25,6 +25,7 @@ import { useLogoutMutation } from '#generated/types/graphql';
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
 import Logo from '#resources/image/logo.png';
+import { getDefaultRoute } from '#utils/permissions';
 
 import styles from './styles.module.css';
 
@@ -88,9 +89,7 @@ function Navbar(props: Props) {
                                 </IconButton>
                             </div>
                         )}
-                        <Link
-                            to="home"
-                        >
+                        <Link to={getDefaultRoute(user?.role)}>
                             <ListView spacing="sm">
                                 <Image
                                     src={Logo}

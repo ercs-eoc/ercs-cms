@@ -25,12 +25,16 @@ import {
 import { gql } from 'urql';
 
 import UserContext from '#contexts/UserContext';
-import { useLoginMutation } from '#generated/types/graphql';
+import {
+    useLoginMutation,
+    useLogoutMutation,
+} from '#generated/types/graphql';
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
 import BackGroundImage from '#resources/image/loginbackground.jpg';
 import Logo from '#resources/image/logo.png';
 import { errorMessage } from '#utils/common';
+import { getDefaultRoute } from '#utils/permissions';
 
 import styles from './styles.module.css';
 
@@ -45,6 +49,9 @@ const LOGIN_MUTATION = gql`
             isActive
             mfaEnabled
             role
+            roleDisplay
+            regionId
+            canAccessCms
         }
     }
 `;
@@ -88,6 +95,7 @@ function Login() {
     const error = getErrorObject(formError);
 
     const [{ fetching: loginPending }, triggerLogin] = useLoginMutation();
+    const [, triggerLogout] = useLogoutMutation();
 
     const handleMutation = useCallback(async (mutationData: FormFields) => {
         try {
@@ -112,16 +120,25 @@ function Login() {
                 return;
             }
 
+            if (!loginResponse.canAccessCms) {
+                await triggerLogout({});
+                alert.show(
+                    `${loginResponse.roleDisplay ?? 'Your role'} can only use the EOC Portal. Contact a Super Admin if you need CMS access.`,
+                    { variant: 'danger' },
+                );
+                return;
+            }
+
             setUser(removeNull(loginResponse));
 
             alert.show('Login successful!', { variant: 'success' });
-            navigate('home');
+            navigate(getDefaultRoute(loginResponse.role));
         } catch {
             alert.show(errorMessage, {
                 variant: 'danger',
             });
         }
-    }, [alert, navigate, setUser, triggerLogin]);
+    }, [alert, navigate, setUser, triggerLogin, triggerLogout]);
 
     const handleFormSubmit = useCallback(
         () => createSubmitHandler(validate, setError, handleMutation)(),

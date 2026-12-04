@@ -1,9 +1,15 @@
-import { useMemo } from 'react';
+import {
+    use,
+    useEffect,
+    useMemo,
+} from 'react';
 import { SelectInput } from '@ifrc-go/ui';
 
+import UserContext from '#contexts/UserContext';
 import {
     AdminAreaLevel,
     useAdminAreasQuery,
+    UserRole,
 } from '#generated/types/graphql';
 import {
     idSelector,
@@ -22,6 +28,7 @@ export interface Props<NAME extends string | undefined> {
     error?: string;
     disabled?: boolean;
     level: REGION_LEVEL | ZONE_LEVEL | WOREDA_LEVEL;
+    scoped?: boolean;
 }
 
 function RegionSelectInput<NAME extends string | undefined>(props: Props<NAME>) {
@@ -34,7 +41,19 @@ function RegionSelectInput<NAME extends string | undefined>(props: Props<NAME>) 
         error,
         disabled,
         level = AdminAreaLevel.Region,
+        scoped,
     } = props;
+
+    const { user } = use(UserContext);
+    const lockedRegion = scoped && user?.role === UserRole.RegionalAdmin
+        ? user.regionId
+        : undefined;
+
+    useEffect(() => {
+        if (lockedRegion && !value) {
+            onChange(lockedRegion, name);
+        }
+    }, [lockedRegion, value, onChange, name]);
 
     const [{ data: adminAreasData }] = useAdminAreasQuery({
         variables: {
@@ -60,7 +79,7 @@ function RegionSelectInput<NAME extends string | undefined>(props: Props<NAME>) 
             labelSelector={nameSelector}
             nonClearable={false}
             error={error}
-            disabled={disabled}
+            disabled={disabled || !!lockedRegion}
         />
     );
 }

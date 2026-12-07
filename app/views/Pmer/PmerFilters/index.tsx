@@ -6,30 +6,37 @@ import {
 import { type EntriesAsList } from '@togglecorp/toggle-form';
 
 import RegionSelectInput from '#components/RegionSelectInput';
-import { AdminAreaLevel } from '#generated/types/graphql';
-import useGlobalEnums from '#hooks/useGlobalEnums';
 import {
-    keySelector,
-    labelSelector,
+    AdminAreaLevel,
+    type PmerOptionsQuery,
+} from '#generated/types/graphql';
+import {
+    idSelector,
+    nameSelector,
 } from '#utils/common';
 
 import type { PmerFilterType } from '..';
+
+type CategoryOption = PmerOptionsQuery['pmerCategories']['results'][number];
+type ReportTypeOption = PmerOptionsQuery['pmerDocumentTypes']['results'][number];
 
 export interface Props {
     value: PmerFilterType;
     onChange: (...args: EntriesAsList<PmerFilterType>) => void;
     onReset: () => void;
     filtered: boolean;
+    categoryOptions: CategoryOption[] | undefined;
+    reportTypeOptions: ReportTypeOption[] | undefined;
 }
 
 function PmerFilters({
-    value, onChange, onReset, filtered,
+    value,
+    onChange,
+    onReset,
+    filtered,
+    categoryOptions,
+    reportTypeOptions,
 }: Props) {
-    const {
-        pmerReportCategory: categoryOptions,
-        pmerReportDocumentType: reportTypeOptions,
-    } = useGlobalEnums();
-
     return (
         <>
             <TextInput
@@ -51,8 +58,8 @@ function PmerFilters({
                 value={value.category}
                 onChange={onChange}
                 options={categoryOptions}
-                keySelector={keySelector}
-                labelSelector={labelSelector}
+                keySelector={idSelector}
+                labelSelector={nameSelector}
             />
             <SelectInput
                 name="reportType"
@@ -60,8 +67,8 @@ function PmerFilters({
                 value={value.reportType}
                 onChange={onChange}
                 options={reportTypeOptions}
-                keySelector={keySelector}
-                labelSelector={labelSelector}
+                keySelector={idSelector}
+                labelSelector={nameSelector}
             />
 
             <Button

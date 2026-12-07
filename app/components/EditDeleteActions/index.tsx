@@ -1,5 +1,6 @@
 import {
     type ReactNode,
+    use,
     useCallback,
     useState,
 } from 'react';
@@ -15,7 +16,13 @@ import {
 } from '@ifrc-go/ui';
 import { isDefined } from '@togglecorp/fujs';
 
+import UserContext from '#contexts/UserContext';
+import { UserRole } from '#generated/types/graphql';
 import useRouting, { type RoutesMap } from '#hooks/useRouting';
+import {
+    ADMIN_ROLES,
+    hasRole,
+} from '#utils/permissions';
 
 export interface Props {
     id: string;
@@ -27,6 +34,8 @@ export interface Props {
     deleteMode?: 'delete' | 'deactivate';
     deleteHeading?: string;
     deleteMessage?: ReactNode;
+    regionId?: string | null;
+    withoutDelete?: boolean;
 }
 
 const deleteCopy = {
@@ -53,7 +62,11 @@ function EditDeleteActions(props: Props) {
         deleteMode = 'delete',
         deleteHeading,
         deleteMessage,
+        regionId,
+        withoutDelete,
     } = props;
+
+    const { user } = use(UserContext);
 
     const copy = deleteCopy[deleteMode];
 
@@ -86,24 +99,36 @@ function EditDeleteActions(props: Props) {
         onDelete(deleteId);
     }, [onDelete, deleteId]);
 
+    const canDelete = !withoutDelete && hasRole(user?.role, ADMIN_ROLES);
+    const outOfRegion = user?.role === UserRole.RegionalAdmin
+        && regionId !== undefined
+        && (!user.regionId || regionId !== user.regionId);
+
+    // NOTE: Backend also rejects writes outside the user's region
+    const outOfRegionTitle = 'You can only manage records in your own region';
+
     return (
         <TableActions>
             <Button
                 name={undefined}
                 onClick={handleEditClick}
-                title="Edit"
+                title={outOfRegion ? outOfRegionTitle : 'Edit'}
                 styleVariant="action"
+                disabled={outOfRegion}
             >
                 <EditTwoLineIcon />
             </Button>
-            <Button
-                name={undefined}
-                onClick={handleDeleteClick}
-                title={copy.actionLabel}
-                styleVariant="action"
-            >
-                <DeleteBinLineIcon />
-            </Button>
+            {canDelete && (
+                <Button
+                    name={undefined}
+                    onClick={handleDeleteClick}
+                    title={outOfRegion ? outOfRegionTitle : copy.actionLabel}
+                    styleVariant="action"
+                    disabled={outOfRegion}
+                >
+                    <DeleteBinLineIcon />
+                </Button>
+            )}
             {showDeleteModal && (
                 <Modal
                     heading={deleteHeading ?? copy.heading}

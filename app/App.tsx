@@ -1,11 +1,18 @@
+import { use } from 'react';
 import {
     createBrowserRouter,
+    Navigate,
     type RouteObject,
     RouterProvider,
 } from 'react-router';
 
+import UserContext from '#contexts/UserContext';
 import type { RouteConfig } from '#root/config/routes.ts';
 import routes from '#root/config/routes.ts';
+import {
+    canAccessRoute,
+    getDefaultRoute,
+} from '#utils/permissions';
 import PageError from '#views/PageError/index.tsx';
 
 const privateRoutes = Object.values(routes).filter(
@@ -20,24 +27,30 @@ const guestRoutes = Object.values(routes).filter(
     ({ visibility }) => visibility === 'is-not-authenticated',
 );
 
+async function loadGuarded(routeConfig: RouteConfig) {
+    const { default: Page } = await routeConfig.load();
+    return {
+        Component: function Guarded() {
+            const { user } = use(UserContext);
+            return canAccessRoute(routeConfig, user?.role)
+                ? <Page />
+                : <Navigate to={routes[getDefaultRoute(user?.role)].path ?? '/'} replace />;
+        },
+    };
+}
+
 function mapRoute(routeConfig: RouteConfig): RouteObject {
     // Only truly index routes: no path, index: true
     if (routeConfig.index && !routeConfig.path) {
         return {
             index: true,
-            lazy: async () => {
-                const { default: Component } = await routeConfig.load();
-                return { Component };
-            },
+            lazy: () => loadGuarded(routeConfig),
         };
     }
 
     return {
         path: routeConfig.path,
-        lazy: async () => {
-            const { default: Component } = await routeConfig.load();
-            return { Component };
-        },
+        lazy: () => loadGuarded(routeConfig),
         children: routeConfig.children?.map(mapRoute),
     };
 }

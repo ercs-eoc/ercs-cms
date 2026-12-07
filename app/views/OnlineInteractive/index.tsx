@@ -131,6 +131,7 @@ function OnlineInteractive() {
                 onDelete: onDeleteClick,
                 itemTitle: datum.title,
                 to: 'editOnlineInteractive',
+                regionId: datum.regionId ?? null,
             }),
             { columnWidth: 150 },
         ),

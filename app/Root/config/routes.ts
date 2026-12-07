@@ -1,3 +1,6 @@
+import type { UserRole } from '#generated/types/graphql';
+import { PMER_ROLES } from '#utils/permissions';
+
 type Visibility = 'is-authenticated' | 'is-not-authenticated' | 'is-anything';
 
 export interface RouteConfig {
@@ -5,6 +8,7 @@ export interface RouteConfig {
     path?: string;
     load: () => Promise<{ default: () => React.JSX.Element | null }>;
     visibility: Visibility;
+    allowedRoles?: UserRole[];
     children?: RouteConfig[];
 }
 
@@ -193,16 +197,19 @@ const pmer: RouteConfig = {
     path: '/pmer',
     load: () => import('#views/Pmer'),
     visibility: 'is-authenticated',
+    allowedRoles: PMER_ROLES,
 };
 const createPmer: RouteConfig = {
     path: '/pmer/new',
     load: () => import('#views/Pmer/PmerForm'),
     visibility: 'is-authenticated',
+    allowedRoles: PMER_ROLES,
 };
 const editPmer: RouteConfig = {
     path: '/pmer/:id/edit',
     load: () => import('#views/Pmer/PmerForm'),
     visibility: 'is-authenticated',
+    allowedRoles: PMER_ROLES,
 };
 const onlineInteractive: RouteConfig = {
     index: true,

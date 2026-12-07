@@ -27,11 +27,13 @@ import Navbar from '#components/Navbar';
 import Navigation, { type NavigationItem } from '#components/Navigation';
 import Page from '#components/Page';
 import UserContext from '#contexts/UserContext';
+import routes from '#root/config/routes';
+import { canAccessRoute } from '#utils/permissions';
 
 import styles from './styles.module.css';
 
 function PrivateLayout() {
-    const { authenticated } = use(UserContext);
+    const { authenticated, user } = use(UserContext);
     const [navShown, setNavShown] = useState(false);
 
     const handleMenuButtonClick = useCallback(() => {
@@ -46,7 +48,7 @@ function PrivateLayout() {
         return <Navigate to="/login" />;
     }
 
-    const navigationItem: NavigationItem[] = [
+    const allNavigationItems: NavigationItem[] = [
         {
             groupTitle: 'User Management',
             routes: [
@@ -118,6 +120,13 @@ function PrivateLayout() {
             ],
         },
     ];
+
+    const navigationItem = allNavigationItems
+        .map((group) => ({
+            ...group,
+            routes: group.routes.filter((route) => canAccessRoute(routes[route.to], user?.role)),
+        }))
+        .filter((group) => group.routes.length > 0);
 
     return (
         <>

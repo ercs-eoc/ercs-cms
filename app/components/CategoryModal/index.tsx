@@ -1,4 +1,5 @@
 import {
+    use,
     useCallback,
     useMemo,
     useState,
@@ -26,14 +27,53 @@ import {
     isDefined,
     isNotDefined,
 } from '@togglecorp/fujs';
-import type { CombinedError } from 'urql';
-
 import {
-    type ThematicAreasQuery,
-    useCreateThematicAreaMutation,
-    useDeleteThematicAreaMutation,
-    useThematicAreasQuery,
-    useUpdateThematicAreaMutation,
+    type AnyVariables,
+    type CombinedError,
+    type DocumentInput,
+    type TypedDocumentNode,
+    useMutation,
+    useQuery,
+} from 'urql';
+
+import UserContext from '#contexts/UserContext';
+import {
+    CreatePmerCategoryDocument,
+    type CreatePmerCategoryMutation,
+    type CreatePmerCategoryMutationVariables,
+    CreatePmerDocumentTypeDocument,
+    type CreatePmerDocumentTypeMutation,
+    type CreatePmerDocumentTypeMutationVariables,
+    CreateThematicAreaDocument,
+    type CreateThematicAreaMutation,
+    type CreateThematicAreaMutationVariables,
+    DeletePmerCategoryDocument,
+    type DeletePmerCategoryMutation,
+    type DeletePmerCategoryMutationVariables,
+    DeletePmerDocumentTypeDocument,
+    type DeletePmerDocumentTypeMutation,
+    type DeletePmerDocumentTypeMutationVariables,
+    DeleteThematicAreaDocument,
+    type DeleteThematicAreaMutation,
+    type DeleteThematicAreaMutationVariables,
+    PmerCategoryItemsDocument,
+    type PmerCategoryItemsQuery,
+    type PmerCategoryItemsQueryVariables,
+    PmerDocumentTypeItemsDocument,
+    type PmerDocumentTypeItemsQuery,
+    type PmerDocumentTypeItemsQueryVariables,
+    ThematicAreaItemsDocument,
+    type ThematicAreaItemsQuery,
+    type ThematicAreaItemsQueryVariables,
+    UpdatePmerCategoryDocument,
+    type UpdatePmerCategoryMutation,
+    type UpdatePmerCategoryMutationVariables,
+    UpdatePmerDocumentTypeDocument,
+    type UpdatePmerDocumentTypeMutation,
+    type UpdatePmerDocumentTypeMutationVariables,
+    UpdateThematicAreaDocument,
+    type UpdateThematicAreaMutation,
+    type UpdateThematicAreaMutationVariables,
 } from '#generated/types/graphql';
 import useAlert from '#hooks/useAlert';
 import useFilterState from '#hooks/useFilterState';
@@ -43,8 +83,80 @@ import {
     idSelector,
     type ServerError,
 } from '#utils/common';
+import {
+    ADMIN_ROLES,
+    hasRole,
+} from '#utils/permissions';
 
-type ThematicArea = NonNullable<NonNullable<ThematicAreasQuery['thematicAreas']>['results'][number]>;
+function typed<Result, Variables extends AnyVariables>(doc: DocumentInput) {
+    return doc as TypedDocumentNode<Result, Variables>;
+}
+
+type CategoryItem = ThematicAreaItemsQuery['items']['results'][number];
+
+interface VariantConfig {
+    heading: string;
+    label: string;
+    deleteWarning: string;
+    list: TypedDocumentNode<ThematicAreaItemsQuery, ThematicAreaItemsQueryVariables>;
+    create: TypedDocumentNode<CreateThematicAreaMutation, CreateThematicAreaMutationVariables>;
+    update: TypedDocumentNode<UpdateThematicAreaMutation, UpdateThematicAreaMutationVariables>;
+    remove: TypedDocumentNode<DeleteThematicAreaMutation, DeleteThematicAreaMutationVariables>;
+}
+
+const variants = {
+    thematicArea: {
+        heading: 'Categories',
+        label: 'category',
+        deleteWarning: 'will also delete every report that uses it',
+        list: typed<ThematicAreaItemsQuery, ThematicAreaItemsQueryVariables>(
+            ThematicAreaItemsDocument,
+        ),
+        create: typed<CreateThematicAreaMutation, CreateThematicAreaMutationVariables>(
+            CreateThematicAreaDocument,
+        ),
+        update: typed<UpdateThematicAreaMutation, UpdateThematicAreaMutationVariables>(
+            UpdateThematicAreaDocument,
+        ),
+        remove: typed<DeleteThematicAreaMutation, DeleteThematicAreaMutationVariables>(
+            DeleteThematicAreaDocument,
+        ),
+    },
+    pmerCategory: {
+        heading: 'Report Categories',
+        label: 'category',
+        deleteWarning: 'is not allowed while any PMER report uses it',
+        list: typed<PmerCategoryItemsQuery, PmerCategoryItemsQueryVariables>(
+            PmerCategoryItemsDocument,
+        ),
+        create: typed<CreatePmerCategoryMutation, CreatePmerCategoryMutationVariables>(
+            CreatePmerCategoryDocument,
+        ),
+        update: typed<UpdatePmerCategoryMutation, UpdatePmerCategoryMutationVariables>(
+            UpdatePmerCategoryDocument,
+        ),
+        remove: typed<DeletePmerCategoryMutation, DeletePmerCategoryMutationVariables>(
+            DeletePmerCategoryDocument,
+        ),
+    },
+    pmerDocumentType: {
+        heading: 'Report Types',
+        label: 'report type',
+        deleteWarning: 'is not allowed while any PMER report uses it',
+        list: typed<PmerDocumentTypeItemsQuery, PmerDocumentTypeItemsQueryVariables>(
+            PmerDocumentTypeItemsDocument,
+        ),
+        create: typed<CreatePmerDocumentTypeMutation, CreatePmerDocumentTypeMutationVariables>(
+            CreatePmerDocumentTypeDocument,
+        ),
+        update: typed<UpdatePmerDocumentTypeMutation, UpdatePmerDocumentTypeMutationVariables>(
+            UpdatePmerDocumentTypeDocument,
+        ),
+        remove: typed<DeletePmerDocumentTypeMutation, DeletePmerDocumentTypeMutationVariables>(
+            DeletePmerDocumentTypeDocument,
+        ),
+    },
+} satisfies Record<string, VariantConfig>;
 
 interface CategoryFilterType {
     search: string | undefined;
@@ -56,6 +168,7 @@ const defaultFilter: CategoryFilterType = {
 
 interface CategoryActionsProps {
     id: string;
+    label: string;
     onEdit: (id: string) => void;
     onDelete: (id: string) => void;
     disabled: boolean;
@@ -64,10 +177,14 @@ interface CategoryActionsProps {
 function CategoryActions(props: CategoryActionsProps) {
     const {
         id,
+        label,
         onEdit,
         onDelete,
         disabled,
     } = props;
+
+    const { user } = use(UserContext);
+    const canDelete = hasRole(user?.role, ADMIN_ROLES);
 
     return (
         <InlineLayout
@@ -78,8 +195,8 @@ function CategoryActions(props: CategoryActionsProps) {
                 >
                     <Button
                         name={id}
-                        aria-label="Edit category"
-                        title="Edit category"
+                        aria-label={`Edit ${label}`}
+                        title={`Edit ${label}`}
                         styleVariant="transparent"
                         colorVariant="text"
                         spacing="3xs"
@@ -88,18 +205,20 @@ function CategoryActions(props: CategoryActionsProps) {
                     >
                         <EditTwoLineIcon />
                     </Button>
-                    <Button
-                        name={id}
-                        aria-label="Delete category"
-                        title="Delete category"
-                        styleVariant="transparent"
-                        colorVariant="text"
-                        spacing="3xs"
-                        onClick={onDelete}
-                        disabled={disabled}
-                    >
-                        <DeleteBinLineIcon />
-                    </Button>
+                    {canDelete && (
+                        <Button
+                            name={id}
+                            aria-label={`Delete ${label}`}
+                            title={`Delete ${label}`}
+                            styleVariant="transparent"
+                            colorVariant="text"
+                            spacing="3xs"
+                            onClick={onDelete}
+                            disabled={disabled}
+                        >
+                            <DeleteBinLineIcon />
+                        </Button>
+                    )}
                 </ListView>
             )}
         />
@@ -107,15 +226,19 @@ function CategoryActions(props: CategoryActionsProps) {
 }
 
 export interface Props {
+    variant: keyof typeof variants;
     onClose: () => void;
-    onCategoriesChange: () => void;
 }
 
 function CategoryModal(props: Props) {
     const {
+        variant,
         onClose,
-        onCategoriesChange,
     } = props;
+
+    const config: VariantConfig = variants[variant];
+    const { label } = config;
+    const capitalizedLabel = label.charAt(0).toUpperCase() + label.slice(1);
 
     const alert = useAlert();
 
@@ -136,17 +259,18 @@ function CategoryModal(props: Props) {
     const [editingId, setEditingId] = useState<string | undefined>();
     const [deletingId, setDeletingId] = useState<string | undefined>();
 
-    const [{ fetching, data, error }, reExecuteQuery] = useThematicAreasQuery({
+    const [{ fetching, data, error }] = useQuery({
+        query: config.list,
         variables: {
             pagination: { limit, offset },
             filters: { search: filter.search || undefined },
         },
     });
-    const [{ fetching: createPending }, createThematicArea] = useCreateThematicAreaMutation();
-    const [{ fetching: updatePending }, updateThematicArea] = useUpdateThematicAreaMutation();
-    const [{ fetching: deletePending }, deleteThematicArea] = useDeleteThematicAreaMutation();
+    const [{ fetching: createPending }, createItem] = useMutation(config.create);
+    const [{ fetching: updatePending }, updateItem] = useMutation(config.update);
+    const [{ fetching: deletePending }, deleteItem] = useMutation(config.remove);
 
-    const categories = data?.thematicAreas?.results;
+    const categories = data?.items?.results;
     const actionPending = createPending || updatePending || deletePending;
 
     const handleResult = useCallback((
@@ -163,34 +287,32 @@ function CategoryModal(props: Props) {
         }
         setCategoryName(undefined);
         setEditingId(undefined);
-        reExecuteQuery({ requestPolicy: 'network-only' });
-        onCategoriesChange();
         alert.show(successMessage, { variant: 'success' });
-    }, [alert, reExecuteQuery, onCategoriesChange]);
+    }, [alert]);
 
     const handleCreate = useCallback(() => {
         const name = categoryName?.trim();
         if (!name) {
             return;
         }
-        createThematicArea({ data: { name } }).then((resp) => {
-            handleResult(resp.data?.createThematicArea, 'Category added successfully');
+        createItem({ data: { name } }).then((resp) => {
+            handleResult(resp.data?.response, `${capitalizedLabel} "${name}" added successfully`, resp.error);
         }).catch(() => {
             alert.show(errorMessage, { variant: 'danger' });
         });
-    }, [categoryName, createThematicArea, handleResult, alert]);
+    }, [categoryName, createItem, handleResult, alert, capitalizedLabel]);
 
     const handleUpdate = useCallback(() => {
         const name = categoryName?.trim();
         if (!name || isNotDefined(editingId)) {
             return;
         }
-        updateThematicArea({ id: editingId, data: { name } }).then((resp) => {
-            handleResult(resp.data?.updateThematicArea, 'Category updated successfully');
+        updateItem({ id: editingId, data: { name } }).then((resp) => {
+            handleResult(resp.data?.response, `${capitalizedLabel} "${name}" updated successfully`, resp.error);
         }).catch(() => {
             alert.show(errorMessage, { variant: 'danger' });
         });
-    }, [categoryName, editingId, updateThematicArea, handleResult, alert]);
+    }, [categoryName, editingId, updateItem, handleResult, alert, capitalizedLabel]);
 
     const handleEdit = useCallback((id: string) => {
         setEditingId(id);
@@ -214,39 +336,45 @@ function CategoryModal(props: Props) {
         if (isNotDefined(deletingId)) {
             return;
         }
+        const name = categories?.find((item) => item.id === deletingId)?.name;
         setDeletingId(undefined);
-        deleteThematicArea({ id: deletingId }).then((resp) => {
-            handleResult(resp.data?.deleteThematicArea, 'Category deleted successfully', resp.error);
+        deleteItem({ id: deletingId }).then((resp) => {
+            handleResult(
+                resp.data?.response,
+                `${capitalizedLabel} "${name}" deleted successfully`,
+                resp.error,
+            );
         }).catch(() => {
             alert.show(errorMessage, { variant: 'danger' });
         });
-    }, [deletingId, deleteThematicArea, handleResult, alert]);
+    }, [deletingId, deleteItem, handleResult, alert, categories, capitalizedLabel]);
 
     const columns = useMemo(() => [
-        createStringColumn<ThematicArea, string | number>(
+        createStringColumn<CategoryItem, string | number>(
             'name',
-            'Category name',
+            'Name',
             (item) => item.name,
         ),
-        createElementColumn<ThematicArea, string | number, CategoryActionsProps>(
+        createElementColumn<CategoryItem, string | number, CategoryActionsProps>(
             'actions',
             '',
             CategoryActions,
             (_, datum) => ({
                 id: datum.id,
+                label,
                 onEdit: handleEdit,
                 onDelete: handleDeleteClick,
                 disabled: actionPending,
             }),
             { columnWidth: 100 },
         ),
-    ], [handleEdit, handleDeleteClick, actionPending]);
+    ], [handleEdit, handleDeleteClick, actionPending, label]);
 
     const isEditing = isDefined(editingId);
 
     return (
         <Modal
-            heading="Categories"
+            heading={config.heading}
             size="sm"
             onClose={onClose}
             footer={(
@@ -265,7 +393,7 @@ function CategoryModal(props: Props) {
                 >
                     <TextInput
                         name="categoryName"
-                        placeholder={isEditing ? 'Edit category name' : 'Add new category'}
+                        placeholder={isEditing ? `Edit ${label} name` : `Add new ${label}`}
                         value={categoryName}
                         onChange={setCategoryName}
                         actions={isEditing && (
@@ -286,7 +414,7 @@ function CategoryModal(props: Props) {
             <ListView layout="block">
                 <TextInput
                     name="search"
-                    placeholder="Search category"
+                    placeholder={`Search ${label}`}
                     value={rawFilter.search}
                     onChange={setFilterField}
                 />
@@ -300,14 +428,14 @@ function CategoryModal(props: Props) {
                 />
                 <Pager
                     activePage={page}
-                    itemsCount={data?.thematicAreas?.totalCount ?? 0}
+                    itemsCount={data?.items?.totalCount ?? 0}
                     maxItemsPerPage={limit}
                     onActivePageChange={setPage}
                 />
             </ListView>
             {isDefined(deletingId) && (
                 <Modal
-                    heading="Delete category?"
+                    heading={`Delete ${label}?`}
                     size="sm"
                     onClose={handleDeleteCancel}
                     closeOnEscape
@@ -329,7 +457,7 @@ function CategoryModal(props: Props) {
                         </ListView>
                     )}
                 >
-                    {`Deleting "${categories?.find((item) => item.id === deletingId)?.name || 'this category'}" will also delete every report that uses it. This action cannot be undone. Are you sure?`}
+                    {`Deleting "${categories?.find((item) => item.id === deletingId)?.name || `this ${label}`}" ${config.deleteWarning}. This action cannot be undone. Are you sure?`}
                 </Modal>
             )}
         </Modal>

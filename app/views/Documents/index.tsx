@@ -158,6 +158,7 @@ function Documents() {
                 onDelete: handleDeleteClick,
                 itemTitle: datum.title,
                 to: 'editDocument',
+                regionId: datum.regionId ?? null,
             }),
             { columnWidth: 150 },
         ),

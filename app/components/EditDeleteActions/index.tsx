@@ -104,17 +104,17 @@ function EditDeleteActions(props: Props) {
         && regionId !== undefined
         && (!user.regionId || regionId !== user.regionId);
 
-    if (outOfRegion) {
-        return null;
-    }
+    // NOTE: Backend also rejects writes outside the user's region
+    const outOfRegionTitle = 'You can only manage records in your own region';
 
     return (
         <TableActions>
             <Button
                 name={undefined}
                 onClick={handleEditClick}
-                title="Edit"
+                title={outOfRegion ? outOfRegionTitle : 'Edit'}
                 styleVariant="action"
+                disabled={outOfRegion}
             >
                 <EditTwoLineIcon />
             </Button>
@@ -122,8 +122,9 @@ function EditDeleteActions(props: Props) {
                 <Button
                     name={undefined}
                     onClick={handleDeleteClick}
-                    title={copy.actionLabel}
+                    title={outOfRegion ? outOfRegionTitle : copy.actionLabel}
                     styleVariant="action"
+                    disabled={outOfRegion}
                 >
                     <DeleteBinLineIcon />
                 </Button>

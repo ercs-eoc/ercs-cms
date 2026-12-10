@@ -1,7 +1,9 @@
 import {
     use,
     useCallback,
+    useEffect,
     useMemo,
+    useRef,
     useState,
 } from 'react';
 import {
@@ -9,14 +11,11 @@ import {
     type SearchMultiSelectInputProps,
 } from '@ifrc-go/ui';
 import { unique } from '@togglecorp/fujs';
-import { useClient } from 'urql';
 
 import UserContext from '#contexts/UserContext';
 import {
     AdminAreaLevel,
-    AdminAreasDocument,
     type AdminAreasQuery,
-    type AdminAreasQueryVariables,
     useAdminAreasQuery,
 } from '#generated/types/graphql';
 import {
@@ -65,14 +64,16 @@ function RegionSearchMultiSelectInput<const NAME>(
 
     const { user } = use(UserContext);
     const [opened, setOpened] = useState(false);
-    const client = useClient();
+    const [selectAllRequested, setSelectAllRequested] = useState(false);
+    const selectAllPendingRef = useRef(false);
 
     const variables = useMemo(() => ({
         filters: getAdminAreaFilters(level, withCountry, user?.role),
     }), [level, withCountry, user?.role]);
 
     const [{ data: adminAreasData, fetching }] = useAdminAreasQuery({
-        pause: !opened,
+        // NOTE: options are fetched lazily on dropdown open or on select all
+        pause: !opened && !selectAllRequested,
         variables,
     });
 
@@ -81,27 +82,35 @@ function RegionSearchMultiSelectInput<const NAME>(
         [adminAreasData?.adminAreas?.results],
     );
 
-    const handleSelectAllClick = useCallback(async () => {
-        // NOTE: options are fetched lazily on dropdown open, so fetch here
-        // when select all is clicked before the dropdown was ever opened
-        const options = regionOptions.length > 0
-            ? regionOptions
-            : ((await client.query<AdminAreasQuery, AdminAreasQueryVariables>(
-                AdminAreasDocument,
-                variables,
-            ).toPromise()).data?.adminAreas?.results ?? []);
-
-        const allIds = options.map(idSelector);
+    const selectAll = useCallback(() => {
+        const allIds = regionOptions.map(idSelector);
         if (allIds.length > 0) {
             onChange(allIds, name);
             if (onOptionsChange) {
                 onOptionsChange((existingOptions) => {
                     const safeOptions = existingOptions ?? [];
-                    return unique([...safeOptions, ...options], idSelector);
+                    return unique([...safeOptions, ...regionOptions], idSelector);
                 });
             }
         }
-    }, [regionOptions, client, variables, onChange, name, onOptionsChange]);
+    }, [regionOptions, onChange, name, onOptionsChange]);
+
+    // NOTE: select all clicked before options were loaded, apply once they arrive
+    useEffect(() => {
+        if (selectAllPendingRef.current && adminAreasData) {
+            selectAllPendingRef.current = false;
+            selectAll();
+        }
+    }, [adminAreasData, selectAll]);
+
+    const handleSelectAllClick = useCallback(() => {
+        if (adminAreasData) {
+            selectAll();
+        } else {
+            selectAllPendingRef.current = true;
+            setSelectAllRequested(true);
+        }
+    }, [adminAreasData, selectAll]);
 
     // NOTE: Regional roles only see data from their own region,
     // so filtering by region is meaningless for them

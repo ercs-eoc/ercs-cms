@@ -13,12 +13,14 @@ import {
     BlockLoading,
     Button,
     Container,
+    DateInput,
     InputSection,
     ListView,
     SelectInput,
     TextInput,
 } from '@ifrc-go/ui';
 import {
+    encodeDate,
     isDefined,
     isNotDefined,
 } from '@togglecorp/fujs';
@@ -31,6 +33,7 @@ import {
     requiredStringCondition,
     useForm,
 } from '@togglecorp/toggle-form';
+import { type CombinedError } from 'urql';
 
 import CoverImageInput from '#components/CoverImageInput';
 import FileInput from '#components/FileInput';
@@ -50,7 +53,8 @@ import useAlert from '#hooks/useAlert';
 import useGlobalEnums from '#hooks/useGlobalEnums';
 import routes from '#root/config/routes';
 import {
-    errorMessage,
+    formErrorMessage,
+    getErrorMessage,
     keySelector,
     labelSelector,
     omitKeys,
@@ -88,6 +92,9 @@ function getDocumentSchema(isEditing: boolean): FormSchema {
                 required: !isEditing,
             },
             coverImage: {},
+            publishedAt: {
+                required: true,
+            },
         }),
     };
 }
@@ -158,6 +165,7 @@ function DocumentsForm() {
 
     const handleResult = useCallback((
         result: CreateDocumentMutation['createReport'] | UpdateDocumentMutation['updateReport'] | undefined | null,
+        error: CombinedError | undefined,
         successMessage: string,
         reportType?: ReportTypeEnum | null,
     ) => {
@@ -166,9 +174,9 @@ function DocumentsForm() {
             alert.show(successMessage, { variant: 'success' });
         } else if (isDefined(result) && isDefined(result.errors)) {
             setError(transformToFormError(result.errors));
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(formErrorMessage, { variant: 'danger' });
         } else {
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(getErrorMessage(error, result?.errors), { variant: 'danger' });
         }
     }, [navigateToDocuments, alert, setError]);
 
@@ -182,7 +190,7 @@ function DocumentsForm() {
             } as ReportCreateInput,
         });
 
-        handleResult(response.data?.createReport, 'Document created successfully', formValues.reportType);
+        handleResult(response.data?.createReport, response.error, 'Document created successfully', formValues.reportType);
     }, [createDocumentMutate, handleResult]);
 
     const handleUpdate = useCallback(async (formValues: PartialFormType) => {
@@ -199,7 +207,7 @@ function DocumentsForm() {
             } as ReportUpdateInput,
         });
 
-        handleResult(response.data?.updateReport, 'Document updated successfully', formValues.reportType);
+        handleResult(response.data?.updateReport, response.error, 'Document updated successfully', formValues.reportType);
     }, [id, updateDocumentMutate, handleResult]);
 
     const handleFileChange = useCallback(
@@ -235,7 +243,13 @@ function DocumentsForm() {
 
     useEffect(() => {
         if (!documentDetailFetching && isDefined(documentData)) {
-            setValue(omitKeys(removeNull(documentData), ['file', 'coverImage']));
+            const { publishedAt, ...otherValues } = removeNull(documentData);
+            setValue({
+                ...omitKeys(otherValues, ['file', 'coverImage']),
+                publishedAt: isDefined(publishedAt)
+                    ? encodeDate(new Date(publishedAt))
+                    : undefined,
+            });
         }
     }, [documentDetailFetching, documentData, setValue]);
 
@@ -339,6 +353,19 @@ function DocumentsForm() {
                         value={value.title}
                         onChange={setFieldValue}
                         error={error?.title}
+                        disabled={pending}
+                    />
+                </InputSection>
+                <InputSection
+                    title="Published Date"
+                    description="Select the published date"
+                    withAsteriskOnTitle
+                >
+                    <DateInput
+                        name="publishedAt"
+                        value={value.publishedAt}
+                        onChange={setFieldValue}
+                        error={error?.publishedAt}
                         disabled={pending}
                     />
                 </InputSection>

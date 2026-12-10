@@ -139,7 +139,7 @@ function DataAndReports() {
         ),
         createDateColumn<ReportsListItem, string | number>(
             'publishedAt',
-            'Published At',
+            'Published Date',
             (item) => item.publishedAt,
         ),
         createStringColumn<ReportsListItem, string | number>(
@@ -176,7 +176,6 @@ function DataAndReports() {
                 onDelete: onDeleteClick,
                 itemTitle: datum.title,
                 to: 'editDataAndReports',
-                regionId: datum.regionId ?? null,
             }),
             { columnWidth: 150 },
         ),

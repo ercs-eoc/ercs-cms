@@ -28,6 +28,7 @@ import useFilterState from '#hooks/useFilterState';
 import useRouting from '#hooks/useRouting';
 import {
     errorMessage,
+    getErrorMessage,
     idSelector,
 } from '#utils/common';
 
@@ -93,7 +94,7 @@ function Galleries() {
                     reExecuteQuery();
                     alert.show('Gallery album deleted successfully', { variant: 'success' });
                 } else {
-                    alert.show(errorMessage, { variant: 'danger' });
+                    alert.show(getErrorMessage(resp.error, result?.errors), { variant: 'danger' });
                 }
             }).catch(() => {
                 alert.show(errorMessage, { variant: 'danger' });

@@ -44,7 +44,8 @@ import useAlert from '#hooks/useAlert';
 import useGlobalEnums from '#hooks/useGlobalEnums';
 import useRouting from '#hooks/useRouting';
 import {
-    errorMessage,
+    formErrorMessage,
+    getErrorMessage,
     keySelector,
     labelSelector,
     statusOptions,
@@ -136,9 +137,9 @@ function UserForm() {
             alert.show('User created successfully', { variant: 'success' });
         } else if (isDefined(result) && isDefined(result.errors)) {
             setError(transformToFormError(result.errors));
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(formErrorMessage, { variant: 'danger' });
         } else {
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(getErrorMessage(res.error, result?.errors), { variant: 'danger' });
         }
     }, [createUserMutate, navigate, alert, setError]);
 
@@ -160,9 +161,9 @@ function UserForm() {
             alert.show('User updated successfully', { variant: 'success' });
         } else if (isDefined(result) && isDefined(result.errors)) {
             setError(transformToFormError(result.errors));
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(formErrorMessage, { variant: 'danger' });
         } else {
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(getErrorMessage(res.error, result?.errors), { variant: 'danger' });
         }
     }, [updateUserMutate, id, navigate, alert, setError]);
 

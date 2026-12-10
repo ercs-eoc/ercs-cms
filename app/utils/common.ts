@@ -50,6 +50,8 @@ export const statusFilterOptions = [
 ];
 
 export const errorMessage = 'Something went wrong. Please try again. ';
+// NOTE: Used when the backend errors are already shown on the form itself
+export const formErrorMessage = 'Please fix the errors shown in the form and try again.';
 
 // Mutations report failures on the payload's `errors`, not on the top-level GraphQL
 // errors, so prefer those messages and fall back to the transport error.
@@ -78,8 +80,9 @@ export function getReadableFileSize(bytes: number | null | undefined): string {
     return `${exponent === 0 ? value : value.toFixed(1)} ${units[exponent]}`;
 }
 
-export const ACCEPTED_REPORT_FILE_TYPES = '.pdf,.doc,.docx,.png,.jpg,.jpeg';
-export const ACCEPTED_PMER_FILE_TYPES = '.docx,.pdf,.xls,.xlsx,.csv,.png';
+// NOTE: Keep in sync with ALLOWED_FILE_EXTENSIONS in backend reports/pmer serializers
+export const ACCEPTED_REPORT_FILE_TYPES = '.pdf,.doc,.docx,.xlsx,.xlsm,.png,.jpg,.csv';
+export const ACCEPTED_PMER_FILE_TYPES = ACCEPTED_REPORT_FILE_TYPES;
 export const ACCEPTED_IMAGE_TYPES = 'image/*';
 export const ACCEPTED_IMPORT_FILE_TYPES = '.xlsx,.xlsm';
 export const MAX_REPORT_FILE_SIZE = 5 * 1024 * 1024; // 5MB

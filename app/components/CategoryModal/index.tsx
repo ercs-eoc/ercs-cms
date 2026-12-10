@@ -84,8 +84,8 @@ import {
     type ServerError,
 } from '#utils/common';
 import {
-    ADMIN_ROLES,
     hasRole,
+    SUPER_ADMIN_ROLES,
 } from '#utils/permissions';
 
 function typed<Result, Variables extends AnyVariables>(doc: DocumentInput) {
@@ -183,9 +183,6 @@ function CategoryActions(props: CategoryActionsProps) {
         disabled,
     } = props;
 
-    const { user } = use(UserContext);
-    const canDelete = hasRole(user?.role, ADMIN_ROLES);
-
     return (
         <InlineLayout
             after={(
@@ -205,20 +202,18 @@ function CategoryActions(props: CategoryActionsProps) {
                     >
                         <EditTwoLineIcon />
                     </Button>
-                    {canDelete && (
-                        <Button
-                            name={id}
-                            aria-label={`Delete ${label}`}
-                            title={`Delete ${label}`}
-                            styleVariant="transparent"
-                            colorVariant="text"
-                            spacing="3xs"
-                            onClick={onDelete}
-                            disabled={disabled}
-                        >
-                            <DeleteBinLineIcon />
-                        </Button>
-                    )}
+                    <Button
+                        name={id}
+                        aria-label={`Delete ${label}`}
+                        title={`Delete ${label}`}
+                        styleVariant="transparent"
+                        colorVariant="text"
+                        spacing="3xs"
+                        onClick={onDelete}
+                        disabled={disabled}
+                    >
+                        <DeleteBinLineIcon />
+                    </Button>
                 </ListView>
             )}
         />
@@ -241,6 +236,9 @@ function CategoryModal(props: Props) {
     const capitalizedLabel = label.charAt(0).toUpperCase() + label.slice(1);
 
     const alert = useAlert();
+    const { user } = use(UserContext);
+    // NOTE: Backend allows category create/update/delete for Super Admin only
+    const canManage = hasRole(user?.role, SUPER_ADMIN_ROLES);
 
     const {
         rawFilter,
@@ -355,7 +353,7 @@ function CategoryModal(props: Props) {
             'Name',
             (item) => item.name,
         ),
-        createElementColumn<CategoryItem, string | number, CategoryActionsProps>(
+        canManage ? createElementColumn<CategoryItem, string | number, CategoryActionsProps>(
             'actions',
             '',
             CategoryActions,
@@ -367,8 +365,8 @@ function CategoryModal(props: Props) {
                 disabled: actionPending,
             }),
             { columnWidth: 100 },
-        ),
-    ], [handleEdit, handleDeleteClick, actionPending, label]);
+        ) : undefined,
+    ].filter(isDefined), [handleEdit, handleDeleteClick, actionPending, label, canManage]);
 
     const isEditing = isDefined(editingId);
 
@@ -377,7 +375,7 @@ function CategoryModal(props: Props) {
             heading={config.heading}
             size="sm"
             onClose={onClose}
-            footer={(
+            footer={canManage && (
                 <InlineLayout
                     spacing="sm"
                     after={(

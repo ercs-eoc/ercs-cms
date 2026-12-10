@@ -29,6 +29,7 @@ import useFilterState from '#hooks/useFilterState';
 import useRouting from '#hooks/useRouting';
 import {
     errorMessage,
+    getErrorMessage,
     idSelector,
 } from '#utils/common';
 
@@ -92,7 +93,7 @@ function OnlineInteractive() {
                     reExecuteQuery();
                     alert.show('Online interactive deleted successfully', { variant: 'success' });
                 } else {
-                    alert.show(errorMessage, { variant: 'danger' });
+                    alert.show(getErrorMessage(resp.error, result?.errors), { variant: 'danger' });
                 }
             }).catch(() => {
                 alert.show(errorMessage, { variant: 'danger' });
@@ -131,7 +132,6 @@ function OnlineInteractive() {
                 onDelete: onDeleteClick,
                 itemTitle: datum.title,
                 to: 'editOnlineInteractive',
-                regionId: datum.regionId ?? null,
             }),
             { columnWidth: 150 },
         ),

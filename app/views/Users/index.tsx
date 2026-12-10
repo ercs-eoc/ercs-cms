@@ -39,7 +39,6 @@ import {
     getErrorMessage,
     idSelector,
 } from '#utils/common';
-import { isRegionalRole } from '#utils/permissions';
 
 import UserListFilters from './UserListFilters';
 
@@ -211,7 +210,6 @@ function UsersList() {
                     to: 'editUser',
                     deleteMode: 'deactivate',
                     withoutDelete: datum.id === currentUser?.id,
-                    regionId: isRegionalRole(datum.role) ? (datum.regionId ?? null) : null,
                 }),
                 { columnWidth: 150 },
             ),

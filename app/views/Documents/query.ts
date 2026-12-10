@@ -10,7 +10,6 @@ const DOCUMENTS = gql`
                 title
                 reportType
                 reportTypeDisplay
-                regionId
             }
             totalCount
         }
@@ -33,6 +32,7 @@ const DOCUMENT_DETAIL = gql`
             title
             contentType
             reportType
+            publishedAt
             file {
                 url
                 name

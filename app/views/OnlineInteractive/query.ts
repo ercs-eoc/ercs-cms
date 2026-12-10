@@ -9,7 +9,6 @@ const ONLINE_INTERACTIVES = gql`
                 createdAt
                 title
                 updatedAt
-                regionId
             }
             totalCount
         }
@@ -21,6 +20,7 @@ const ONLINE_INTERACTIVE_DETAIL = gql`
         report(id: $id) {
             id
             title
+            publishedAt
             file {
                 url
                 name

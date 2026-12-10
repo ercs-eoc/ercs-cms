@@ -1,5 +1,8 @@
 import type { UserRole } from '#generated/types/graphql';
-import { PMER_ROLES } from '#utils/permissions';
+import {
+    PMER_ROLES,
+    SUPER_ADMIN_ROLES,
+} from '#utils/permissions';
 
 type Visibility = 'is-authenticated' | 'is-not-authenticated' | 'is-anything';
 
@@ -17,6 +20,7 @@ const home: RouteConfig = {
     path: '/',
     load: () => import('#views/Home'),
     visibility: 'is-authenticated',
+    allowedRoles: SUPER_ADMIN_ROLES,
 };
 
 const login: RouteConfig = {
@@ -37,12 +41,14 @@ const createTeam: RouteConfig = {
     path: '/teams/new',
     load: () => import('#views/Teams/TeamForm'),
     visibility: 'is-authenticated',
+    allowedRoles: SUPER_ADMIN_ROLES,
 };
 
 const editTeam: RouteConfig = {
     path: '/teams/:id/edit',
     load: () => import('#views/Teams/TeamForm'),
     visibility: 'is-authenticated',
+    allowedRoles: SUPER_ADMIN_ROLES,
 };
 
 const teamMembers: RouteConfig = {
@@ -235,6 +241,7 @@ const galleries: RouteConfig = {
     path: '/galleries',
     load: () => import('#views/Galleries'),
     visibility: 'is-authenticated',
+    allowedRoles: SUPER_ADMIN_ROLES,
 };
 
 const links: RouteConfig = {
@@ -242,30 +249,35 @@ const links: RouteConfig = {
     path: '/links',
     load: () => import('#views/Links'),
     visibility: 'is-authenticated',
+    allowedRoles: SUPER_ADMIN_ROLES,
 };
 
 const createLink: RouteConfig = {
     path: '/links/new',
     load: () => import('#views/Links/LinkForm'),
     visibility: 'is-authenticated',
+    allowedRoles: SUPER_ADMIN_ROLES,
 };
 
 const editLink: RouteConfig = {
     path: '/links/:id/edit',
     load: () => import('#views/Links/LinkForm'),
     visibility: 'is-authenticated',
+    allowedRoles: SUPER_ADMIN_ROLES,
 };
 
 const createGalleryAlbum: RouteConfig = {
     path: '/galleries/new',
     load: () => import('#views/Galleries/GalleryForm'),
     visibility: 'is-authenticated',
+    allowedRoles: SUPER_ADMIN_ROLES,
 };
 
 const editGalleryAlbum: RouteConfig = {
     path: '/galleries/:id/edit',
     load: () => import('#views/Galleries/GalleryForm'),
     visibility: 'is-authenticated',
+    allowedRoles: SUPER_ADMIN_ROLES,
 };
 
 const routes = {

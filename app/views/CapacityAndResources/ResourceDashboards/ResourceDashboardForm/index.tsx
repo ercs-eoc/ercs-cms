@@ -44,7 +44,8 @@ import {
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
 import {
-    errorMessage,
+    formErrorMessage,
+    getErrorMessage,
     labelSelector,
     safeUrlCondition,
     statusOptions,
@@ -123,9 +124,9 @@ function ResourceDashboardForm() {
             }
         } else if (isDefined(result) && isDefined(result.errors)) {
             setError(transformToFormError(result.errors));
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(formErrorMessage, { variant: 'danger' });
         } else {
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(getErrorMessage(res.error, result?.errors), { variant: 'danger' });
         }
     }, [createDashboard, id, navigate, alert, setError]);
 
@@ -150,9 +151,9 @@ function ResourceDashboardForm() {
             }
         } else if (isDefined(result) && isDefined(result.errors)) {
             setError(transformToFormError(result.errors));
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(formErrorMessage, { variant: 'danger' });
         } else {
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(getErrorMessage(res.error, result?.errors), { variant: 'danger' });
         }
     }, [updateDashboard, dashboard, id, navigate, alert, setError]);
 
@@ -294,6 +295,7 @@ function ResourceDashboardForm() {
                             scoped
                             name="region"
                             level={AdminAreaLevel.Region}
+                            withCountry
                             value={value.region}
                             onChange={setFieldValue}
                             error={error?.region}

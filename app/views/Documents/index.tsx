@@ -41,6 +41,7 @@ import useUrlSearchState from '#hooks/useUrlSearchState';
 import routes from '#root/config/routes';
 import {
     errorMessage,
+    getErrorMessage,
     idSelector,
 } from '#utils/common';
 
@@ -124,7 +125,7 @@ function Documents() {
                     reExecuteQuery();
                     alert.show('Document deleted successfully', { variant: 'success' });
                 } else {
-                    alert.show(errorMessage, { variant: 'danger' });
+                    alert.show(getErrorMessage(response.error, result?.errors), { variant: 'danger' });
                 }
             }).catch(() => {
                 alert.show(errorMessage, { variant: 'danger' });
@@ -158,7 +159,6 @@ function Documents() {
                 onDelete: handleDeleteClick,
                 itemTitle: datum.title,
                 to: 'editDocument',
-                regionId: datum.regionId ?? null,
             }),
             { columnWidth: 150 },
         ),

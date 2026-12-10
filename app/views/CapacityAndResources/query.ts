@@ -13,7 +13,6 @@ const CAPACITY_AND_RESOURCES = gql`
                 order
                 title
                 updatedAt
-                regionId
             }
             totalCount
         }

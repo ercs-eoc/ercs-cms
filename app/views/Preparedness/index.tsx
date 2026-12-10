@@ -176,7 +176,6 @@ function PreparednessList() {
                 onDelete: handleDeleteClick,
                 itemTitle: datum.title,
                 to: 'editPreparedness',
-                regionId: datum.regionId ?? null,
             }),
             { columnWidth: 150 },
         ),

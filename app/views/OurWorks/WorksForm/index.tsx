@@ -44,7 +44,8 @@ import {
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
 import {
-    errorMessage,
+    formErrorMessage,
+    getErrorMessage,
     keySelector,
     labelSelector,
     safeUrlCondition,
@@ -127,9 +128,9 @@ function WorksForm() {
             alert.show('Initiative created successfully', { variant: 'success' });
         } else if (isDefined(result) && isDefined(result.errors)) {
             setError(transformToFormError(result.errors));
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(formErrorMessage, { variant: 'danger' });
         } else {
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(getErrorMessage(res.error, result?.errors), { variant: 'danger' });
         }
     }, [createExternalDashboard, navigate, alert, setError]);
 
@@ -149,9 +150,9 @@ function WorksForm() {
             alert.show('Initiative updated successfully', { variant: 'success' });
         } else if (isDefined(result) && isDefined(result.errors)) {
             setError(transformToFormError(result.errors));
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(formErrorMessage, { variant: 'danger' });
         } else {
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(getErrorMessage(res.error, result?.errors), { variant: 'danger' });
         }
     }, [updateExternalDashboard, id, navigate, alert, setError]);
 
@@ -286,6 +287,7 @@ function WorksForm() {
                             scoped
                             name="region"
                             level={AdminAreaLevel.Region}
+                            withCountry
                             value={value.region}
                             onChange={setFieldValue}
                             error={error?.region}

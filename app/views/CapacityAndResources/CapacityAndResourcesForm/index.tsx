@@ -39,7 +39,8 @@ import {
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
 import {
-    errorMessage,
+    formErrorMessage,
+    getErrorMessage,
     labelSelector,
     statusOptions,
     transformToFormError,
@@ -108,9 +109,9 @@ function CapacityAndResourcesForm() {
             alert.show('Resource created successfully', { variant: 'success' });
         } else if (isDefined(result) && isDefined(result.errors)) {
             setError(transformToFormError(result.errors));
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(formErrorMessage, { variant: 'danger' });
         } else {
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(getErrorMessage(res.error, result?.errors), { variant: 'danger' });
         }
     }, [createCapacityAndResource, navigate, alert, setError]);
 
@@ -130,9 +131,9 @@ function CapacityAndResourcesForm() {
             alert.show('Resource updated successfully', { variant: 'success' });
         } else if (isDefined(result) && isDefined(result.errors)) {
             setError(transformToFormError(result.errors));
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(formErrorMessage, { variant: 'danger' });
         } else {
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(getErrorMessage(res.error, result?.errors), { variant: 'danger' });
         }
     }, [updateCapacityAndResource, id, navigate, alert, setError]);
 

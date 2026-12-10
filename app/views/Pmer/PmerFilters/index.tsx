@@ -1,3 +1,4 @@
+import { use } from 'react';
 import {
     Button,
     SelectInput,
@@ -6,6 +7,7 @@ import {
 import { type EntriesAsList } from '@togglecorp/toggle-form';
 
 import RegionSelectInput from '#components/RegionSelectInput';
+import UserContext from '#contexts/UserContext';
 import {
     AdminAreaLevel,
     type PmerOptionsQuery,
@@ -14,6 +16,7 @@ import {
     idSelector,
     nameSelector,
 } from '#utils/common';
+import { isRegionalRole } from '#utils/permissions';
 
 import type { PmerFilterType } from '..';
 
@@ -37,6 +40,8 @@ function PmerFilters({
     categoryOptions,
     reportTypeOptions,
 }: Props) {
+    const { user } = use(UserContext);
+
     return (
         <>
             <TextInput
@@ -45,13 +50,16 @@ function PmerFilters({
                 value={value.search}
                 onChange={onChange}
             />
-            <RegionSelectInput
-                name="region"
-                placeholder="Region"
-                level={AdminAreaLevel.Region}
-                value={value.region}
-                onChange={onChange}
-            />
+            {!isRegionalRole(user?.role) && (
+                <RegionSelectInput
+                    name="region"
+                    placeholder="Region"
+                    level={AdminAreaLevel.Region}
+                    withCountry
+                    value={value.region}
+                    onChange={onChange}
+                />
+            )}
             <SelectInput
                 name="category"
                 placeholder="Report Category"

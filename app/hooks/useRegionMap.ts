@@ -1,7 +1,10 @@
 import { useMemo } from 'react';
 import { listToMap } from '@togglecorp/fujs';
 
-import { useAdminAreasQuery } from '#generated/types/graphql';
+import {
+    AdminAreaLevel,
+    useAdminAreasQuery,
+} from '#generated/types/graphql';
 import type {
     REGION_LEVEL,
     WOREDA_LEVEL,
@@ -13,9 +16,10 @@ export default function useRegionMap(
 ) {
     const [{ data }] = useAdminAreasQuery({
         variables: {
-            filters: {
-                level,
-            },
+            // NOTE: Records can also be tagged with the country (national level)
+            filters: level === AdminAreaLevel.Region
+                ? { level, OR: { level: AdminAreaLevel.Country } }
+                : { level },
         },
     });
 

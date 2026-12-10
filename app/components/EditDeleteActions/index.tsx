@@ -17,7 +17,6 @@ import {
 import { isDefined } from '@togglecorp/fujs';
 
 import UserContext from '#contexts/UserContext';
-import { UserRole } from '#generated/types/graphql';
 import useRouting, { type RoutesMap } from '#hooks/useRouting';
 import {
     ADMIN_ROLES,
@@ -34,7 +33,6 @@ export interface Props {
     deleteMode?: 'delete' | 'deactivate';
     deleteHeading?: string;
     deleteMessage?: ReactNode;
-    regionId?: string | null;
     withoutDelete?: boolean;
 }
 
@@ -62,7 +60,6 @@ function EditDeleteActions(props: Props) {
         deleteMode = 'delete',
         deleteHeading,
         deleteMessage,
-        regionId,
         withoutDelete,
     } = props;
 
@@ -100,21 +97,14 @@ function EditDeleteActions(props: Props) {
     }, [onDelete, deleteId]);
 
     const canDelete = !withoutDelete && hasRole(user?.role, ADMIN_ROLES);
-    const outOfRegion = user?.role === UserRole.RegionalAdmin
-        && regionId !== undefined
-        && (!user.regionId || regionId !== user.regionId);
-
-    // NOTE: Backend also rejects writes outside the user's region
-    const outOfRegionTitle = 'You can only manage records in your own region';
 
     return (
         <TableActions>
             <Button
                 name={undefined}
                 onClick={handleEditClick}
-                title={outOfRegion ? outOfRegionTitle : 'Edit'}
+                title="Edit"
                 styleVariant="action"
-                disabled={outOfRegion}
             >
                 <EditTwoLineIcon />
             </Button>
@@ -122,9 +112,8 @@ function EditDeleteActions(props: Props) {
                 <Button
                     name={undefined}
                     onClick={handleDeleteClick}
-                    title={outOfRegion ? outOfRegionTitle : copy.actionLabel}
+                    title={copy.actionLabel}
                     styleVariant="action"
-                    disabled={outOfRegion}
                 >
                     <DeleteBinLineIcon />
                 </Button>

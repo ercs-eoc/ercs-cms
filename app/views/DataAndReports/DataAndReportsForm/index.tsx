@@ -31,6 +31,7 @@ import {
     requiredStringCondition,
     useForm,
 } from '@togglecorp/toggle-form';
+import { type CombinedError } from 'urql';
 
 import CoverImageInput from '#components/CoverImageInput';
 import EmbedPreview from '#components/EmbedPreview';
@@ -54,7 +55,8 @@ import useAlert from '#hooks/useAlert';
 import useGlobalEnums from '#hooks/useGlobalEnums';
 import useRouting from '#hooks/useRouting';
 import {
-    errorMessage,
+    formErrorMessage,
+    getErrorMessage,
     idSelector,
     keySelector,
     labelSelector,
@@ -203,6 +205,7 @@ function DataAndReportsForm() {
             ok?: boolean | null;
             errors?: Parameters<typeof transformToFormError>[0] | null;
         } | undefined | null,
+        error: CombinedError | undefined,
         successMessage: string,
     ) => {
         if (isDefined(result) && result.ok) {
@@ -210,9 +213,9 @@ function DataAndReportsForm() {
             alert.show(successMessage, { variant: 'success' });
         } else if (isDefined(result) && isDefined(result.errors)) {
             setError(transformToFormError(result.errors));
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(formErrorMessage, { variant: 'danger' });
         } else {
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(getErrorMessage(error, result?.errors), { variant: 'danger' });
         }
     }, [navigate, alert, setError]);
 
@@ -226,7 +229,7 @@ function DataAndReportsForm() {
             } as ReportCreateInput,
         });
 
-        handleResult(res.data?.createReport, 'Report created successfully');
+        handleResult(res.data?.createReport, res.error, 'Report created successfully');
     }, [createReport, handleResult]);
 
     const handleUpdate = useCallback(async (formValues: PartialFormType) => {
@@ -244,7 +247,7 @@ function DataAndReportsForm() {
             } as ReportUpdateInput,
         });
 
-        handleResult(res.data?.updateReport, 'Report updated successfully');
+        handleResult(res.data?.updateReport, res.error, 'Report updated successfully');
     }, [id, updateReport, handleResult]);
 
     const handleFormSubmit = useCallback(
@@ -449,6 +452,7 @@ function DataAndReportsForm() {
                             scoped
                             name="region"
                             level={AdminAreaLevel.Region}
+                            withCountry
                             value={value.region}
                             onChange={setFieldValue}
                             error={error?.region}
@@ -488,7 +492,7 @@ function DataAndReportsForm() {
                         />
                     </InputSection>
                     <InputSection
-                        title="Published At"
+                        title="Published Date"
                         description="Select the published date"
                         withAsteriskOnTitle
                     >

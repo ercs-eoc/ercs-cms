@@ -1,8 +1,16 @@
-import { UserRole } from '#generated/types/graphql';
+import {
+    type AdminAreaFilter,
+    AdminAreaLevel,
+    UserRole,
+} from '#generated/types/graphql';
 import type {
     RouteConfig,
     RouteKeys,
 } from '#root/config/routes';
+
+export const SUPER_ADMIN_ROLES: UserRole[] = [
+    UserRole.SuperAdmin,
+];
 
 export const ADMIN_ROLES: UserRole[] = [
     UserRole.SuperAdmin,
@@ -38,5 +46,24 @@ export function canAccessRoute(
 }
 
 export function getDefaultRoute(role: UserRole | null | undefined): RouteKeys {
-    return role === UserRole.PmerUser ? 'pmer' : 'home';
+    if (role === UserRole.PmerUser) {
+        return 'pmer';
+    }
+    if (role === UserRole.RegionalAdmin) {
+        return 'ourWorks';
+    }
+    return 'home';
+}
+
+// NOTE: Super Admin can also tag content at the national (country) level,
+// so country is offered alongside regions where enabled
+export function getAdminAreaFilters(
+    level: AdminAreaLevel,
+    withCountry: boolean | undefined,
+    role: UserRole | null | undefined,
+): AdminAreaFilter {
+    if (withCountry && level === AdminAreaLevel.Region && role === UserRole.SuperAdmin) {
+        return { level, OR: { level: AdminAreaLevel.Country } };
+    }
+    return { level };
 }

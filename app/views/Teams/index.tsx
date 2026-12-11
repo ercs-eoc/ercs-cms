@@ -1,4 +1,5 @@
 import {
+    use,
     useCallback,
     useMemo,
 } from 'react';
@@ -15,9 +16,11 @@ import {
     createNumberColumn,
     createStringColumn,
 } from '@ifrc-go/ui/utils';
+import { isDefined } from '@togglecorp/fujs';
 
 import EditDeleteActions, { type Props as EditDeleteActionsProps } from '#components/EditDeleteActions';
 import Link, { type Props as LinkProps } from '#components/Link';
+import UserContext from '#contexts/UserContext';
 import {
     type TeamFilter,
     type TeamsQuery,
@@ -32,6 +35,10 @@ import {
     getErrorMessage,
     idSelector,
 } from '#utils/common';
+import {
+    hasRole,
+    SUPER_ADMIN_ROLES,
+} from '#utils/permissions';
 
 import TeamsFilters from './TeamsFilters';
 
@@ -65,6 +72,8 @@ function Teams() {
 
     const alert = useAlert();
     const navigate = useRouting();
+    const { user } = use(UserContext);
+    const canManageTeams = hasRole(user?.role, SUPER_ADMIN_ROLES);
 
     const queryVariables = useMemo(() => ({
         pagination: {
@@ -139,7 +148,7 @@ function Teams() {
             'Updated At',
             (team) => team.updatedAt,
         ),
-        createElementColumn<TeamsListItem, string | number,
+        canManageTeams ? createElementColumn<TeamsListItem, string | number,
             EditDeleteActionsProps>(
                 'actions',
                 '',
@@ -149,11 +158,10 @@ function Teams() {
                     onDelete: onDeleteClick,
                     itemTitle: datum.name,
                     to: 'editTeam',
-
                 }),
                 { columnWidth: 150 },
-            ),
-    ], [onDeleteClick]);
+            ) : undefined,
+    ].filter(isDefined), [onDeleteClick, canManageTeams]);
 
     const handleCreateClick = useCallback(() => {
         navigate('createTeam');
@@ -180,7 +188,7 @@ function Teams() {
                     onActivePageChange={setPage}
                 />
             )}
-            headerActions={(
+            headerActions={canManageTeams && (
                 <Button
                     name={undefined}
                     onClick={handleCreateClick}

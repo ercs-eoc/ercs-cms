@@ -29,6 +29,7 @@ import useFilterState from '#hooks/useFilterState';
 import useRouting from '#hooks/useRouting';
 import {
     errorMessage,
+    getErrorMessage,
     idSelector,
 } from '#utils/common';
 
@@ -106,7 +107,7 @@ function Pmer() {
                     reExecuteQuery({ requestPolicy: 'network-only' });
                     alert.show('PMER deleted successfully', { variant: 'success' });
                 } else {
-                    alert.show(errorMessage, { variant: 'danger' });
+                    alert.show(getErrorMessage(resp.error, result?.errors), { variant: 'danger' });
                 }
             }).catch(() => {
                 alert.show(errorMessage, { variant: 'danger' });
@@ -165,7 +166,6 @@ function Pmer() {
                 onDelete: handleDeleteClick,
                 itemTitle: datum.title,
                 to: 'editPmer',
-                regionId: datum.region?.id ?? null,
             }),
             { columnWidth: 150 },
         ),

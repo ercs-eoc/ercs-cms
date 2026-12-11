@@ -37,7 +37,8 @@ import {
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
 import {
-    errorMessage,
+    formErrorMessage,
+    getErrorMessage,
     transformToFormError,
 } from '#utils/common';
 
@@ -89,9 +90,9 @@ function TeamForm() {
             alert.show('Team created successfully', { variant: 'success' });
         } else if (isDefined(result) && isDefined(result.errors)) {
             setError(transformToFormError(result.errors));
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(formErrorMessage, { variant: 'danger' });
         } else {
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(getErrorMessage(res.error, result?.errors), { variant: 'danger' });
         }
     }, [createTeamMutate, navigate, alert, setError]);
 
@@ -110,9 +111,9 @@ function TeamForm() {
             alert.show('Team updated successfully', { variant: 'success' });
         } else if (isDefined(result) && isDefined(result.errors)) {
             setError(transformToFormError(result.errors));
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(formErrorMessage, { variant: 'danger' });
         } else {
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(getErrorMessage(res.error, result?.errors), { variant: 'danger' });
         }
     }, [updateTeamMutate, id, navigate, alert, setError]);
 

@@ -184,7 +184,6 @@ function ResourceDashboards() {
                 onDelete: handleDeleteClick,
                 itemTitle: datum.title,
                 to: 'editResourceDashboard',
-                regionId: datum.regionId ?? null,
             }),
             { columnWidth: 150 },
         ),

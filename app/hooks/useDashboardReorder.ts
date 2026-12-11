@@ -8,7 +8,10 @@ import { isDefined } from '@togglecorp/fujs';
 
 import { useBulkUpdateExternalDashboardsMutation } from '#generated/types/graphql';
 import useAlert from '#hooks/useAlert';
-import { errorMessage } from '#utils/common';
+import {
+    errorMessage,
+    getErrorMessage,
+} from '#utils/common';
 
 interface ReorderItem {
     id: string;
@@ -73,7 +76,7 @@ function useDashboardReorder<T extends ReorderItem>(
                 onReorderSuccess?.();
             } else {
                 setTableData(serverData);
-                alert.show(errorMessage, { variant: 'danger' });
+                alert.show(getErrorMessage(resp.error, result?.errors), { variant: 'danger' });
             }
         }).catch(() => {
             setTableData(serverData);

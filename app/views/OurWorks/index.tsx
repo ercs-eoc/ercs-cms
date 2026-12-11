@@ -178,7 +178,6 @@ function OurWorks() {
                 onDelete: handleDeleteClick,
                 itemTitle: datum.title,
                 to: 'editWorks',
-                regionId: datum.regionId ?? null,
             }),
             { columnWidth: 150 },
         ),

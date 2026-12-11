@@ -171,7 +171,6 @@ function TeamMembers() {
                     itemTitle: datum.name,
                     member: datum.id,
                     to: 'editTeamMember',
-                    regionId: datum.region ?? null,
                 }),
                 { columnWidth: 150 },
             ),

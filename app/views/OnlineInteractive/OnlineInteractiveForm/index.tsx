@@ -8,11 +8,13 @@ import {
     BlockLoading,
     Button,
     Container,
+    DateInput,
     InputSection,
     ListView,
     TextInput,
 } from '@ifrc-go/ui';
 import {
+    encodeDate,
     isDefined,
     isNotDefined,
 } from '@togglecorp/fujs';
@@ -24,6 +26,7 @@ import {
     requiredStringCondition,
     useForm,
 } from '@togglecorp/toggle-form';
+import { type CombinedError } from 'urql';
 
 import CoverImageInput from '#components/CoverImageInput';
 import FileInput from '#components/FileInput';
@@ -40,11 +43,12 @@ import {
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
 import {
-    errorMessage,
+    formErrorMessage,
+    getErrorMessage,
     transformToFormError,
 } from '#utils/common';
 
-type FormFields = Pick<ReportCreateInput, 'title' | 'file' | 'coverImage' | 'contentType' | 'reportType'>;
+type FormFields = Pick<ReportCreateInput, 'title' | 'file' | 'coverImage' | 'contentType' | 'reportType' | 'publishedAt'>;
 type PartialFormType = PartialForm<FormFields>;
 type FormSchema = ObjectSchema<PartialFormType>;
 type FormSchemaFields = ReturnType<FormSchema['fields']>;
@@ -66,6 +70,9 @@ function getOnlineInteractiveSchema(isEditing: boolean): FormSchema {
                 required: !isEditing,
             },
             coverImage: {},
+            publishedAt: {
+                required: true,
+            },
         }),
     };
 }
@@ -126,6 +133,7 @@ function OnlineInteractiveForm() {
             ok?: boolean | null;
             errors?: Parameters<typeof transformToFormError>[0] | null;
         } | undefined | null,
+        error: CombinedError | undefined,
         successMessage: string,
     ) => {
         if (isDefined(result) && result.ok) {
@@ -133,9 +141,9 @@ function OnlineInteractiveForm() {
             alert.show(successMessage, { variant: 'success' });
         } else if (isDefined(result) && isDefined(result.errors)) {
             setError(transformToFormError(result.errors));
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(formErrorMessage, { variant: 'danger' });
         } else {
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(getErrorMessage(error, result?.errors), { variant: 'danger' });
         }
     }, [navigate, alert, setError]);
 
@@ -150,25 +158,31 @@ function OnlineInteractiveForm() {
             } as ReportCreateInput,
         });
 
-        handleResult(res.data?.createReport, 'Online interactive created successfully');
+        handleResult(res.data?.createReport, res.error, 'Online interactive created successfully');
     }, [createOnlineInteractive, handleResult]);
 
     const handleUpdate = useCallback(async (formValues: PartialFormType) => {
         if (isNotDefined(id)) {
             return;
         }
-        const { file, coverImage, title } = formValues;
+        const {
+            file,
+            coverImage,
+            title,
+            publishedAt,
+        } = formValues;
 
         const res = await updateOnlineInteractive({
             id,
             data: {
                 title,
+                publishedAt,
                 ...(isDefined(file) ? { file } : {}),
                 ...(isDefined(coverImage) ? { coverImage } : {}),
             } as ReportUpdateInput,
         });
 
-        handleResult(res.data?.updateReport, 'Online interactive updated successfully');
+        handleResult(res.data?.updateReport, res.error, 'Online interactive updated successfully');
     }, [id, updateOnlineInteractive, handleResult]);
 
     const handleFormSubmit = useCallback(
@@ -193,6 +207,9 @@ function OnlineInteractiveForm() {
         setValue({
             ...defaultFormValue,
             title: detailData.report.title,
+            publishedAt: isDefined(detailData.report.publishedAt)
+                ? encodeDate(new Date(detailData.report.publishedAt))
+                : undefined,
         });
     }, [detailData, setValue]);
 
@@ -273,6 +290,19 @@ function OnlineInteractiveForm() {
                         existingUrl={detailData?.report?.coverImage?.url}
                         onChange={handleCoverImageChange}
                         error={error?.coverImage}
+                        disabled={pending}
+                    />
+                </InputSection>
+                <InputSection
+                    title="Published Date"
+                    description="Select the published date"
+                    withAsteriskOnTitle
+                >
+                    <DateInput
+                        name="publishedAt"
+                        value={value.publishedAt}
+                        onChange={setFieldValue}
+                        error={error?.publishedAt}
                         disabled={pending}
                     />
                 </InputSection>

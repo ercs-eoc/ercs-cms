@@ -1,6 +1,9 @@
 import {
+    use,
     useCallback,
+    useEffect,
     useMemo,
+    useRef,
     useState,
 } from 'react';
 import {
@@ -9,6 +12,7 @@ import {
 } from '@ifrc-go/ui';
 import { unique } from '@togglecorp/fujs';
 
+import UserContext from '#contexts/UserContext';
 import {
     AdminAreaLevel,
     type AdminAreasQuery,
@@ -21,6 +25,10 @@ import {
     type WOREDA_LEVEL,
     type ZONE_LEVEL,
 } from '#utils/common';
+import {
+    getAdminAreaFilters,
+    isRegionalRole,
+} from '#utils/permissions';
 
 export type AdminAreaItem = NonNullable<NonNullable<AdminAreasQuery['adminAreas']>['results']>[number];
 
@@ -35,6 +43,7 @@ type RegionSearchMultiSelectInputProps<NAME> = SearchMultiSelectInputProps<
     | 'selectedOnTop'
 > & {
     level: REGION_LEVEL | ZONE_LEVEL | WOREDA_LEVEL;
+    withCountry?: boolean;
 };
 
 function RegionSearchMultiSelectInput<const NAME>(
@@ -49,18 +58,23 @@ function RegionSearchMultiSelectInput<const NAME>(
         level = AdminAreaLevel.Region,
         disabled,
         readOnly,
+        withCountry,
         ...otherProps
     } = props;
 
+    const { user } = use(UserContext);
     const [opened, setOpened] = useState(false);
+    const [selectAllRequested, setSelectAllRequested] = useState(false);
+    const selectAllPendingRef = useRef(false);
+
+    const variables = useMemo(() => ({
+        filters: getAdminAreaFilters(level, withCountry, user?.role),
+    }), [level, withCountry, user?.role]);
 
     const [{ data: adminAreasData, fetching }] = useAdminAreasQuery({
-        pause: !opened,
-        variables: {
-            filters: {
-                level,
-            },
-        },
+        // NOTE: options are fetched lazily on dropdown open or on select all
+        pause: !opened && !selectAllRequested,
+        variables,
     });
 
     const regionOptions = useMemo(
@@ -68,7 +82,7 @@ function RegionSearchMultiSelectInput<const NAME>(
         [adminAreasData?.adminAreas?.results],
     );
 
-    const handleSelectAllClick = useCallback(() => {
+    const selectAll = useCallback(() => {
         const allIds = regionOptions.map(idSelector);
         if (allIds.length > 0) {
             onChange(allIds, name);
@@ -80,6 +94,29 @@ function RegionSearchMultiSelectInput<const NAME>(
             }
         }
     }, [regionOptions, onChange, name, onOptionsChange]);
+
+    // NOTE: select all clicked before options were loaded, apply once they arrive
+    useEffect(() => {
+        if (selectAllPendingRef.current && adminAreasData) {
+            selectAllPendingRef.current = false;
+            selectAll();
+        }
+    }, [adminAreasData, selectAll]);
+
+    const handleSelectAllClick = useCallback(() => {
+        if (adminAreasData) {
+            selectAll();
+        } else {
+            selectAllPendingRef.current = true;
+            setSelectAllRequested(true);
+        }
+    }, [adminAreasData, selectAll]);
+
+    // NOTE: Regional roles only see data from their own region,
+    // so filtering by region is meaningless for them
+    if (level === AdminAreaLevel.Region && isRegionalRole(user?.role)) {
+        return null;
+    }
 
     return (
         <SearchMultiSelectInput

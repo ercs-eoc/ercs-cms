@@ -18,6 +18,7 @@ import {
     type WOREDA_LEVEL,
     type ZONE_LEVEL,
 } from '#utils/common';
+import { getAdminAreaFilters } from '#utils/permissions';
 
 export interface Props<NAME extends string | undefined> {
     className?: string;
@@ -29,6 +30,7 @@ export interface Props<NAME extends string | undefined> {
     disabled?: boolean;
     level: REGION_LEVEL | ZONE_LEVEL | WOREDA_LEVEL;
     scoped?: boolean;
+    withCountry?: boolean;
 }
 
 function RegionSelectInput<NAME extends string | undefined>(props: Props<NAME>) {
@@ -42,6 +44,7 @@ function RegionSelectInput<NAME extends string | undefined>(props: Props<NAME>) 
         disabled,
         level = AdminAreaLevel.Region,
         scoped,
+        withCountry,
     } = props;
 
     const { user } = use(UserContext);
@@ -57,15 +60,17 @@ function RegionSelectInput<NAME extends string | undefined>(props: Props<NAME>) 
 
     const [{ data: adminAreasData }] = useAdminAreasQuery({
         variables: {
-            filters: {
-                level,
-            },
+            filters: getAdminAreaFilters(level, withCountry, user?.role),
         },
     });
 
-    const regionOptions = useMemo(() => (
-        adminAreasData?.adminAreas?.results ?? []
-    ), [adminAreasData?.adminAreas?.results]);
+    const regionOptions = useMemo(() => {
+        const options = adminAreasData?.adminAreas?.results ?? [];
+        // NOTE: disabled SelectInput can still open its dropdown, so only offer the locked region
+        return lockedRegion
+            ? options.filter((option) => option.id === lockedRegion)
+            : options;
+    }, [adminAreasData?.adminAreas?.results, lockedRegion]);
 
     return (
         <SelectInput

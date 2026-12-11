@@ -57,6 +57,8 @@ import useRouting from '#hooks/useRouting';
 import {
     ACCEPTED_IMAGE_TYPES,
     errorMessage,
+    formErrorMessage,
+    getErrorMessage,
     MAX_IMAGE_SIZE,
     transformToFormError,
     validateFile,
@@ -306,7 +308,7 @@ function GalleryForm() {
                 if (isDefined(result) && isDefined(result.errors)) {
                     setError(transformToFormError(result.errors));
                 }
-                alert.show(errorMessage, { variant: 'danger' });
+                alert.show(isDefined(result?.errors) ? formErrorMessage : getErrorMessage(res.error), { variant: 'danger' });
                 return;
             }
 
@@ -351,7 +353,7 @@ function GalleryForm() {
                 if (isDefined(result) && isDefined(result.errors)) {
                     setError(transformToFormError(result.errors));
                 }
-                alert.show(errorMessage, { variant: 'danger' });
+                alert.show(isDefined(result?.errors) ? formErrorMessage : getErrorMessage(res.error), { variant: 'danger' });
                 return;
             }
 

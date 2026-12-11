@@ -36,6 +36,7 @@ function ResourceDashboardsFilters({
                 name="regions"
                 placeholder="Region"
                 level={AdminAreaLevel.Region}
+                withCountry
                 value={value.regions}
                 onOptionsChange={setRegionOptions}
                 options={regionOptions}

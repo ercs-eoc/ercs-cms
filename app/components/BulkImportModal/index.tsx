@@ -42,7 +42,7 @@ import useAlert from '#hooks/useAlert';
 import useGlobalEnums from '#hooks/useGlobalEnums';
 import {
     ACCEPTED_IMPORT_FILE_TYPES,
-    errorMessage,
+    getErrorMessage,
     MAX_REPORT_FILE_SIZE,
     validateFile,
 } from '#utils/common';
@@ -266,7 +266,7 @@ function BulkImportModal(props: Props) {
             onImportSuccess();
             onClose();
         } else {
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(getErrorMessage(res.error, mutationResult?.errors), { variant: 'danger' });
         }
     }, [members, bulkCreateTeamMembers, alert, onImportSuccess, onClose]);
 

@@ -48,6 +48,7 @@ function PreparednessFilter({
                 name="regions"
                 placeholder="Regions"
                 level={AdminAreaLevel.Region}
+                withCountry
                 value={value.regions}
                 onOptionsChange={setRegionOptions}
                 options={regionOptions}

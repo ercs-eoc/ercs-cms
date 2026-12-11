@@ -28,6 +28,7 @@ import {
     requiredStringCondition,
     useForm,
 } from '@togglecorp/toggle-form';
+import { type CombinedError } from 'urql';
 
 import FileInput from '#components/FileInput';
 import NonFieldError from '#components/NonFieldError';
@@ -47,7 +48,8 @@ import useGlobalEnums from '#hooks/useGlobalEnums';
 import useRouting from '#hooks/useRouting';
 import {
     ACCEPTED_PMER_FILE_TYPES,
-    errorMessage,
+    formErrorMessage,
+    getErrorMessage,
     idSelector,
     keySelector,
     labelSelector,
@@ -141,6 +143,7 @@ function PmerForm() {
             ok?: boolean | null;
             errors?: Parameters<typeof transformToFormError>[0] | null;
         } | undefined | null,
+        error: CombinedError | undefined,
         successMessage: string,
     ) => {
         if (isDefined(result) && result.ok) {
@@ -148,9 +151,9 @@ function PmerForm() {
             alert.show(successMessage, { variant: 'success' });
         } else if (isDefined(result) && isDefined(result.errors)) {
             setError(transformToFormError(result.errors));
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(formErrorMessage, { variant: 'danger' });
         } else {
-            alert.show(errorMessage, { variant: 'danger' });
+            alert.show(getErrorMessage(error, result?.errors), { variant: 'danger' });
         }
     }, [navigate, alert, setError]);
 
@@ -164,7 +167,7 @@ function PmerForm() {
             } as PmerReportCreateInput,
         });
 
-        handleResult(res.data?.createPmerReport, 'PMER created successfully');
+        handleResult(res.data?.createPmerReport, res.error, 'PMER created successfully');
     }, [createPmerReport, handleResult]);
 
     const handleUpdate = useCallback(async (formValues: PartialFormType) => {
@@ -182,7 +185,7 @@ function PmerForm() {
             } as PmerReportUpdateInput,
         });
 
-        handleResult(res.data?.updatePmerReport, 'PMER updated successfully');
+        handleResult(res.data?.updatePmerReport, res.error, 'PMER updated successfully');
     }, [id, updatePmerReport, handleResult]);
 
     const handleFormSubmit = useCallback(
@@ -321,7 +324,7 @@ function PmerForm() {
                 </InputSection>
                 <InputSection
                     title="File Upload"
-                    description="Upload the report file (max 5MB, accepted formats: .docx, .pdf, .xls, .xlsx, .csv, .png)"
+                    description="Upload the report file (max 5MB, accepted formats: .pdf, .doc, .docx, .xlsx, .xlsm, .png, .jpg, .csv)"
                     withAsteriskOnTitle
                 >
                     <FileInput
@@ -370,6 +373,7 @@ function PmerForm() {
                         scoped
                         name="region"
                         level={AdminAreaLevel.Region}
+                        withCountry
                         value={value.region}
                         onChange={setFieldValue}
                         error={error?.region}

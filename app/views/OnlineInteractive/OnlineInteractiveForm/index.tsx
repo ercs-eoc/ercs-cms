@@ -45,6 +45,8 @@ import useRouting from '#hooks/useRouting';
 import {
     formErrorMessage,
     getErrorMessage,
+    getToday,
+    notFutureDateCondition,
     transformToFormError,
 } from '#utils/common';
 
@@ -72,6 +74,7 @@ function getOnlineInteractiveSchema(isEditing: boolean): FormSchema {
             coverImage: {},
             publishedAt: {
                 required: true,
+                validations: [notFutureDateCondition],
             },
         }),
     };
@@ -300,6 +303,7 @@ function OnlineInteractiveForm() {
                 >
                     <DateInput
                         name="publishedAt"
+                        max={getToday()}
                         value={value.publishedAt}
                         onChange={setFieldValue}
                         error={error?.publishedAt}

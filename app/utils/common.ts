@@ -1,4 +1,5 @@
 import {
+    encodeDate,
     isDefined,
     isFalsyString,
     isNotDefined,
@@ -164,6 +165,18 @@ export function getSafeUrl(value: string | null | undefined): string | undefined
     } catch {
         return undefined;
     }
+}
+
+export function getToday() {
+    return encodeDate(new Date());
+}
+
+// NOTE: dates are YYYY-MM-DD strings, so string comparison is date comparison
+export function notFutureDateCondition(value: string | null | undefined) {
+    if (isFalsyString(value) || value <= getToday()) {
+        return undefined;
+    }
+    return 'Date cannot be in the future';
 }
 
 export function safeUrlCondition(value: string | null | undefined) {

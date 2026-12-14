@@ -38,6 +38,11 @@ interface SetPageAction {
     value: number;
 }
 
+interface SetPageSizeAction {
+    type: 'set-page-size';
+    value: number;
+}
+
 interface SetOrderingAction {
     type: 'set-ordering'
     value: SetStateAction<SortParameter | undefined>;
@@ -47,6 +52,7 @@ type FilterActions<FILTER extends object> = (
     ResetFilterAction
     | SetFilterAction<FILTER>
     | SetPageAction
+    | SetPageSizeAction
     | SetOrderingAction
 );
 
@@ -54,6 +60,7 @@ interface FilterState<FILTER> {
     filter: FILTER,
     ordering: SortParameter | undefined,
     page: number,
+    pageSize: number,
 }
 
 const defaultOrdering: SortParameter = {
@@ -83,6 +90,7 @@ function useFilterState<FILTER extends object>(options: {
                     filter,
                     ordering,
                     page,
+                    pageSize: prevState.pageSize,
                 };
             }
             if (action.type === 'set-filter') {
@@ -100,6 +108,13 @@ function useFilterState<FILTER extends object>(options: {
                     page: action.value,
                 };
             }
+            if (action.type === 'set-page-size') {
+                return {
+                    ...prevState,
+                    pageSize: action.value,
+                    page: 1,
+                };
+            }
             if (action.type === 'set-ordering') {
                 return {
                     ...prevState,
@@ -115,6 +130,7 @@ function useFilterState<FILTER extends object>(options: {
             filter,
             ordering,
             page,
+            pageSize,
         },
     );
 
@@ -153,6 +169,15 @@ function useFilterState<FILTER extends object>(options: {
         (value: number) => {
             dispatch({
                 type: 'set-page',
+                value,
+            });
+        },
+        [],
+    );
+    const setPageSize = useCallback(
+        (value: number) => {
+            dispatch({
+                type: 'set-page-size',
                 value,
             });
         },
@@ -199,9 +224,11 @@ function useFilterState<FILTER extends object>(options: {
         resetFilter,
 
         page: state.page,
-        offset: pageSize * (debouncedState.page - 1),
-        limit: pageSize,
+        offset: debouncedState.pageSize * (debouncedState.page - 1),
+        limit: debouncedState.pageSize,
         setPage,
+        pageSize: state.pageSize,
+        setPageSize,
 
         rawOrdering: getOrdering(ordering),
         ordering: getOrdering(debouncedState.ordering),

@@ -58,7 +58,7 @@ const FIELDS: FieldSpec[] = [
     { name: 'name', required: true },
     { name: 'email', required: true },
     { name: 'phoneNumber' },
-    { name: 'sex' },
+    { name: 'sex', required: true },
     { name: 'position', required: true },
     { name: 'region', required: true },
     // NOTE: woreda will be supported in the future

@@ -9,7 +9,6 @@ import {
     Container,
     InputSection,
     ListView,
-    NumberInput,
     RadioInput,
     TextArea,
     TextInput,
@@ -59,9 +58,6 @@ const capacityAndResourceSchema: FormSchema = {
         },
         description: {},
         isActive: {},
-        order: {
-            required: true,
-        },
     }),
 };
 
@@ -237,19 +233,6 @@ function CapacityAndResourcesForm() {
                         keySelector={valueSelector}
                         labelSelector={labelSelector}
                         error={error?.isActive}
-                        disabled={pending}
-                    />
-                </InputSection>
-                <InputSection
-                    title="Order"
-                    description="Enter the order in which the capacity and resource should appear"
-                    withAsteriskOnTitle
-                >
-                    <NumberInput
-                        name="order"
-                        value={value.order}
-                        onChange={setFieldValue}
-                        error={error?.order}
                         disabled={pending}
                     />
                 </InputSection>

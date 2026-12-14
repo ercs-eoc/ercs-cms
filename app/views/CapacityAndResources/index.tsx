@@ -1,4 +1,5 @@
 import {
+    use,
     useCallback,
     useMemo,
 } from 'react';
@@ -18,6 +19,7 @@ import { isDefined } from '@togglecorp/fujs';
 import EditDeleteActions, { type Props as EditDeleteActionsProps } from '#components/EditDeleteActions';
 import Link, { type Props as LinkProps } from '#components/Link';
 import StatusCell from '#components/StatusCell';
+import UserContext from '#contexts/UserContext';
 import {
     type CapacityAndResourceFilter,
     type CapacityAndResourcesQuery,
@@ -32,6 +34,10 @@ import {
     getErrorMessage,
     idSelector,
 } from '#utils/common';
+import {
+    hasRole,
+    SUPER_ADMIN_ROLES,
+} from '#utils/permissions';
 
 import CapacityAndResourcesFilters from './CapacityAndResourcesFilters';
 
@@ -64,6 +70,8 @@ function CapacityAndResourcesList() {
 
     const alert = useAlert();
     const navigate = useRouting();
+    const { user } = use(UserContext);
+    const isSuperAdmin = hasRole(user?.role, SUPER_ADMIN_ROLES);
 
     const queryVariables = useMemo(() => ({
         pagination: {
@@ -149,6 +157,7 @@ function CapacityAndResourcesList() {
                 onDelete: handleDeleteClick,
                 itemTitle: datum.title,
                 to: 'editResources',
+                superAdminOnly: true,
             }),
             { columnWidth: 150 },
         ),
@@ -171,7 +180,7 @@ function CapacityAndResourcesList() {
                 />
             )}
             headerDescription="Track, organize, and update capacity and resources"
-            headerActions={(
+            headerActions={isSuperAdmin && (
                 <Button
                     name={undefined}
                     onClick={handleCreateClick}

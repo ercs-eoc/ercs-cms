@@ -1,17 +1,23 @@
 import {
     cloneElement,
+    use,
     useCallback,
     useRef,
     useState,
 } from 'react';
 import { isDefined } from '@togglecorp/fujs';
 
+import UserContext from '#contexts/UserContext';
 import { useBulkUpdateExternalDashboardsMutation } from '#generated/types/graphql';
 import useAlert from '#hooks/useAlert';
 import {
     errorMessage,
     getErrorMessage,
 } from '#utils/common';
+import {
+    hasRole,
+    SUPER_ADMIN_ROLES,
+} from '#utils/permissions';
 
 interface ReorderItem {
     id: string;
@@ -40,9 +46,14 @@ function useDashboardReorder<T extends ReorderItem>(
     serverData: T[],
     page: number,
     limit: number,
+    filtered: boolean,
     onReorderSuccess?: () => void,
 ) {
     const alert = useAlert();
+    const { user } = use(UserContext);
+    // NOTE: backend allows only Super Admin to reorder dashboards. Reordering
+    // a filtered subset breaks the overall ranking, so only allow it unfiltered
+    const canReorder = hasRole(user?.role, SUPER_ADMIN_ROLES) && !filtered;
     const [, bulkUpdateExternalDashboards] = useBulkUpdateExternalDashboardsMutation();
 
     const [tableData, setTableData] = useState(serverData);
@@ -130,7 +141,7 @@ function useDashboardReorder<T extends ReorderItem>(
         } as React.HTMLAttributes<HTMLElement>);
     }, [tableData, handleRowDrop, draggingIndex, dropTargetIndex]);
 
-    return { tableData, rowModifier };
+    return { tableData, canReorder, rowModifier };
 }
 
 export default useDashboardReorder;

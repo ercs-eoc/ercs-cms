@@ -10,7 +10,6 @@ import {
     Container,
     InputSection,
     ListView,
-    NumberInput,
     RadioInput,
     SelectInput,
     TextArea,
@@ -75,7 +74,6 @@ const worksSchema: FormSchema = {
             validations: [safeUrlCondition],
         },
         isActive: {},
-        order: {},
     }),
 };
 
@@ -319,18 +317,6 @@ function WorksForm() {
                             keySelector={valueSelector}
                             labelSelector={labelSelector}
                             error={error?.isActive}
-                            disabled={pending}
-                        />
-                    </InputSection>
-                    <InputSection
-                        title="Order"
-                        description="Enter the order in which the dashboard should appear"
-                    >
-                        <NumberInput
-                            name="order"
-                            value={value.order}
-                            onChange={setFieldValue}
-                            error={error?.order}
                             disabled={pending}
                         />
                     </InputSection>

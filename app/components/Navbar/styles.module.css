@@ -11,6 +11,12 @@
         display: none;
         flex-shrink: 0;
     }
+
+    .user-menu svg {
+        /* NOTE: DropdownMenu swaps its arrow icon on toggle; clicking the
+        detached icon is treated as an outside click and closes it again */
+        pointer-events: none;
+    }
 }
 
 @media (width <= 40rem) {

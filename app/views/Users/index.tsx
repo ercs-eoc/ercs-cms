@@ -8,7 +8,6 @@ import {
     Button,
     Container,
     ListView,
-    Pager,
     Table,
 } from '@ifrc-go/ui';
 import {
@@ -21,6 +20,7 @@ import { isDefined } from '@togglecorp/fujs';
 import DateTime, { type DateTimeProps } from '#components/DateTime';
 import EditDeleteActions, { type Props as EditDeleteActionsProps } from '#components/EditDeleteActions';
 import Link from '#components/Link';
+import Pager from '#components/Pager';
 import StatusCell from '#components/StatusCell';
 import UserContext from '#contexts/UserContext';
 import {

@@ -7,7 +7,6 @@ import { AddFillIcon } from '@ifrc-go/icons';
 import {
     Button,
     Container,
-    Pager,
     Table,
 } from '@ifrc-go/ui';
 import {
@@ -18,6 +17,7 @@ import { isDefined } from '@togglecorp/fujs';
 
 import EditDeleteActions, { type Props as EditDeleteActionsProps } from '#components/EditDeleteActions';
 import Link, { type Props as LinkProps } from '#components/Link';
+import Pager from '#components/Pager';
 import StatusCell from '#components/StatusCell';
 import UserContext from '#contexts/UserContext';
 import {

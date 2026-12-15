@@ -6,7 +6,6 @@ import { AddFillIcon } from '@ifrc-go/icons';
 import {
     Button,
     Container,
-    Pager,
     Table,
 } from '@ifrc-go/ui';
 import {
@@ -17,6 +16,7 @@ import {
 } from '@ifrc-go/ui/utils';
 
 import EditDeleteActions, { type Props as EditDeleteActionsProps } from '#components/EditDeleteActions';
+import Pager from '#components/Pager';
 import {
     type GalleryAlbumFilter,
     type GalleryAlbumListQuery,

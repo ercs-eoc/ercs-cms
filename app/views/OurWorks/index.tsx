@@ -7,7 +7,6 @@ import {
     Button,
     Container,
     ListView,
-    Pager,
     Table,
 } from '@ifrc-go/ui';
 import {
@@ -17,6 +16,7 @@ import {
 import { isDefined } from '@togglecorp/fujs';
 
 import EditDeleteActions, { type Props as EditDeleteActionsProps } from '#components/EditDeleteActions';
+import Pager from '#components/Pager';
 import PageSizeInput from '#components/PageSizeInput';
 import StatusCell from '#components/StatusCell';
 import {

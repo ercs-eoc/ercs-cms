@@ -8,7 +8,6 @@ import {
     Button,
     Container,
     ListView,
-    Pager,
     Table,
 } from '@ifrc-go/ui';
 import {
@@ -18,6 +17,7 @@ import {
 
 import CategoryModal, { type Props as CategoryModalProps } from '#components/CategoryModal';
 import EditDeleteActions, { type Props as EditDeleteActionsProps } from '#components/EditDeleteActions';
+import Pager from '#components/Pager';
 import {
     type PmerReportsQuery,
     useDeletePmerReportMutation,

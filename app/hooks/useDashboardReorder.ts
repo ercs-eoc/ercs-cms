@@ -51,8 +51,6 @@ function useDashboardReorder<T extends ReorderItem>(
 ) {
     const alert = useAlert();
     const { user } = use(UserContext);
-    // NOTE: backend allows only Super Admin to reorder dashboards. Reordering
-    // a filtered subset breaks the overall ranking, so only allow it unfiltered
     const canReorder = hasRole(user?.role, SUPER_ADMIN_ROLES) && !filtered;
     const [, bulkUpdateExternalDashboards] = useBulkUpdateExternalDashboardsMutation();
 

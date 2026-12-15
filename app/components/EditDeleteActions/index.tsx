@@ -100,7 +100,6 @@ function EditDeleteActions(props: Props) {
     }, [onDelete, deleteId]);
 
     const canDelete = !withoutDelete && hasRole(user?.role, ADMIN_ROLES);
-    // NOTE: Backend also rejects these writes for non Super Admin users
     const restricted = superAdminOnly && !hasRole(user?.role, SUPER_ADMIN_ROLES);
     const restrictedTitle = 'Only Super Admin can manage this record';
 

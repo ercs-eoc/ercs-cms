@@ -1,6 +1,5 @@
 import {
     useCallback,
-    useEffect,
     useMemo,
     useState,
 } from 'react';
@@ -9,7 +8,6 @@ import {
     Container,
     ListView,
     Modal,
-    Pager,
     SelectInput,
     Table,
     TextInput,
@@ -24,6 +22,7 @@ import {
     isNotDefined,
 } from '@togglecorp/fujs';
 
+import Pager from '#components/Pager';
 import {
     type HomeExternalDashboardsQuery,
     type HomeExternalDashboardsQueryVariables,
@@ -88,7 +87,7 @@ function Home() {
     }), [limit, offset, filter.page, filter.search]);
 
     const [
-        { fetching: dashboardsPending, stale: dashboardsStale, data },
+        { fetching: dashboardsPending, data },
         reExecuteMainQuery,
     ] = useHomeExternalDashboardsQuery({
         variables: queryVariables,
@@ -101,18 +100,6 @@ function Home() {
 
     const quickLinksResults = quickLinksData?.externalDashboards?.results;
     const dashboardLimitReached = quickLinksResults?.length === MAX_DASHBOARDS_IN_HOME;
-
-    const totalCount = data?.externalDashboards?.totalCount;
-    useEffect(() => {
-        // NOTE: skip stale cached results, they can have outdated totalCount
-        if (dashboardsPending || dashboardsStale || isNotDefined(totalCount)) {
-            return;
-        }
-        const lastPage = Math.max(1, Math.ceil(totalCount / limit));
-        if (page > lastPage) {
-            setPage(lastPage);
-        }
-    }, [dashboardsPending, dashboardsStale, totalCount, page, limit, setPage]);
 
     const tableData: HomeListItem[] = useMemo(() => (
         (data?.externalDashboards?.results ?? []).map((dashboard, index) => ({

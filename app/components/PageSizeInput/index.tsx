@@ -24,8 +24,6 @@ function PageSizeInput(props: Props) {
         onChange,
     } = props;
 
-    // NOTE: hide along with the pager when everything fits on the smallest page,
-    // but stay visible on bigger sizes so users can switch back
     if (itemsCount <= pageSizes[0]) {
         return null;
     }

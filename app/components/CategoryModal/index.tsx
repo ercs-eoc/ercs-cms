@@ -15,7 +15,6 @@ import {
     InlineLayout,
     ListView,
     Modal,
-    Pager,
     Table,
     TextInput,
 } from '@ifrc-go/ui';
@@ -36,6 +35,7 @@ import {
     useQuery,
 } from 'urql';
 
+import Pager from '#components/Pager';
 import UserContext from '#contexts/UserContext';
 import {
     CreatePmerCategoryDocument,

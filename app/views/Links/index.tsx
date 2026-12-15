@@ -14,7 +14,6 @@ import {
     Description,
     InlineLayout,
     ListView,
-    Pager,
     Tab,
     Table,
     TabList,
@@ -28,6 +27,7 @@ import {
 } from '@ifrc-go/ui/utils';
 
 import EditDeleteActions, { type Props as EditDeleteActionsProps } from '#components/EditDeleteActions';
+import Pager from '#components/Pager';
 import {
     type LinkFilter,
     type LinkType,

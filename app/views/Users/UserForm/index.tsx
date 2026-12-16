@@ -11,6 +11,7 @@ import {
     Container,
     InputSection,
     ListView,
+    PasswordInput,
     RadioInput,
     SelectInput,
     TextInput,
@@ -262,9 +263,8 @@ function UserForm() {
                         description="Set the password for the user"
                         withAsteriskOnTitle
                     >
-                        <TextInput
+                        <PasswordInput
                             name="password"
-                            type="password"
                             value={value.password}
                             onChange={setFieldValue}
                             error={error?.password}

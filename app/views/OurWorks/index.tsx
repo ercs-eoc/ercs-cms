@@ -97,7 +97,7 @@ function OurWorks() {
         ordering: [{ order: Ordering.Asc }, { title: Ordering.Asc }],
     }), [limit, offset, filter]);
 
-    const [{ fetching, data }, reExecuteQuery] = useExternalDashboardsQuery({
+    const [{ fetching, data, stale }, reExecuteQuery] = useExternalDashboardsQuery({
         variables: queryVariables,
     });
     const [, deleteExternalDashboard] = useDeleteExternalDashboardMutation();
@@ -227,6 +227,7 @@ function OurWorks() {
                         itemsCount={data?.externalDashboards?.totalCount ?? 0}
                         maxItemsPerPage={limit}
                         onActivePageChange={setPage}
+                        stale={stale}
                     />
                 </ListView>
             )}

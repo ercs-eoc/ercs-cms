@@ -107,7 +107,9 @@ function Documents() {
         },
     }), [limit, offset, filter, activeTab]);
 
-    const [{ fetching, data }, reExecuteQuery] = useDocumentsQuery({ variables: queryVariables });
+    const [{ fetching, data, stale }, reExecuteQuery] = useDocumentsQuery({
+        variables: queryVariables,
+    });
     const [, deleteDocument] = useDeleteDocumentMutation();
 
     const tableData: ReportsListItem[] = useMemo(() => (
@@ -202,6 +204,7 @@ function Documents() {
                         itemsCount={data?.reports?.totalCount ?? 0}
                         maxItemsPerPage={limit}
                         onActivePageChange={setPage}
+                        stale={stale}
                     />
                 )}
                 filters={(

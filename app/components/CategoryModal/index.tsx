@@ -257,7 +257,9 @@ function CategoryModal(props: Props) {
     const [editingId, setEditingId] = useState<string | undefined>();
     const [deletingId, setDeletingId] = useState<string | undefined>();
 
-    const [{ fetching, data, error }] = useQuery({
+    const [{
+        fetching, data, error, stale,
+    }] = useQuery({
         query: config.list,
         variables: {
             pagination: { limit, offset },
@@ -429,6 +431,7 @@ function CategoryModal(props: Props) {
                     itemsCount={data?.items?.totalCount ?? 0}
                     maxItemsPerPage={limit}
                     onActivePageChange={setPage}
+                    stale={stale}
                 />
             </ListView>
             {isDefined(deletingId) && (

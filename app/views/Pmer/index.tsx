@@ -87,7 +87,7 @@ function Pmer() {
         },
     }), [limit, offset, filter]);
 
-    const [{ fetching, data }, reExecuteQuery] = usePmerReportsQuery({
+    const [{ fetching, data, stale }, reExecuteQuery] = usePmerReportsQuery({
         variables: queryVariables,
     });
     const [, deletePmerReport] = useDeletePmerReportMutation();
@@ -226,6 +226,7 @@ function Pmer() {
                     itemsCount={data?.pmerReports?.totalCount ?? 0}
                     maxItemsPerPage={limit}
                     onActivePageChange={setPage}
+                    stale={stale}
                 />
             )}
         >

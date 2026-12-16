@@ -77,7 +77,7 @@ function Galleries() {
         },
     }), [limit, offset, filter]);
 
-    const [{ fetching, data }, reExecuteQuery] = useGalleryAlbumListQuery({
+    const [{ fetching, data, stale }, reExecuteQuery] = useGalleryAlbumListQuery({
         variables: queryVariables,
     });
     const [, deleteGalleryAlbum] = useDeleteGalleryAlbumMutation();
@@ -174,6 +174,7 @@ function Galleries() {
                     itemsCount={data?.galleryAlbums.totalCount ?? 0}
                     maxItemsPerPage={limit}
                     onActivePageChange={setPage}
+                    stale={stale}
                 />
             )}
             headerActions={(

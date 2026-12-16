@@ -97,7 +97,7 @@ function PreparednessList() {
         ordering: [{ order: Ordering.Asc }, { title: Ordering.Asc }],
     }), [limit, offset, filter]);
 
-    const [{ fetching, data }, reExecuteQuery] = usePreparednessExternalDashboardsQuery({
+    const [{ fetching, data, stale }, reExecuteQuery] = usePreparednessExternalDashboardsQuery({
         variables: queryVariables,
     });
     const [, deleteExternalDashboard] = usePreparednessDeleteExternalDashboardMutation();
@@ -225,6 +225,7 @@ function PreparednessList() {
                         itemsCount={data?.externalDashboards?.totalCount ?? 0}
                         maxItemsPerPage={limit}
                         onActivePageChange={setPage}
+                        stale={stale}
                     />
                 </ListView>
             )}

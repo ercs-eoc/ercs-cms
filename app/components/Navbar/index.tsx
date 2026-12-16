@@ -107,6 +107,7 @@ function Navbar(props: Props) {
                 )}
                 after={(
                     <DropdownMenu
+                        className={styles.userMenu}
                         labelStyleVariant="action"
                         labelColorVariant="secondary"
                         label={(

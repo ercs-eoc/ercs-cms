@@ -7,7 +7,7 @@ import { AddFillIcon } from '@ifrc-go/icons';
 import {
     Button,
     Container,
-    Pager,
+    ListView,
     Table,
 } from '@ifrc-go/ui';
 import {
@@ -20,6 +20,8 @@ import {
 } from '@togglecorp/fujs';
 
 import EditDeleteActions, { type Props as EditDeleteActionsProps } from '#components/EditDeleteActions';
+import Pager from '#components/Pager';
+import PageSizeInput from '#components/PageSizeInput';
 import StatusCell from '#components/StatusCell';
 import {
     AdminAreaLevel,
@@ -67,6 +69,8 @@ function ResourceDashboards() {
         resetFilter,
         page,
         setPage,
+        pageSize,
+        setPageSize,
         limit,
         offset,
     } = useFilterState({
@@ -114,10 +118,11 @@ function ResourceDashboards() {
         reExecuteQuery({ requestPolicy: 'network-only' });
     }, [reExecuteQuery]);
 
-    const { tableData, rowModifier } = useDashboardReorder(
+    const { tableData, canReorder, rowModifier } = useDashboardReorder(
         serverData,
         page,
         limit,
+        filtered,
         handleReorderSuccess,
     );
 
@@ -145,7 +150,7 @@ function ResourceDashboards() {
     );
 
     const columns = useMemo(() => [
-        createDragHandleColumn<DashboardListItem>(),
+        ...(canReorder ? [createDragHandleColumn<DashboardListItem>()] : []),
         createStringColumn<DashboardListItem, string | number>(
             'no',
             'No.',
@@ -187,7 +192,7 @@ function ResourceDashboards() {
             }),
             { columnWidth: 150 },
         ),
-    ], [handleDeleteClick, id, regionMap]);
+    ], [canReorder, handleDeleteClick, id, regionMap]);
 
     const handleCreateClick = useCallback(() => {
         if (isDefined(id)) {
@@ -221,12 +226,19 @@ function ResourceDashboards() {
                 </Button>
             )}
             footerActions={(
-                <Pager
-                    activePage={page}
-                    itemsCount={data?.externalDashboards?.totalCount ?? 0}
-                    maxItemsPerPage={limit}
-                    onActivePageChange={setPage}
-                />
+                <ListView>
+                    <PageSizeInput
+                        itemsCount={data?.externalDashboards?.totalCount ?? 0}
+                        value={pageSize}
+                        onChange={setPageSize}
+                    />
+                    <Pager
+                        activePage={page}
+                        itemsCount={data?.externalDashboards?.totalCount ?? 0}
+                        maxItemsPerPage={limit}
+                        onActivePageChange={setPage}
+                    />
+                </ListView>
             )}
         >
             <Table

@@ -8,7 +8,6 @@ import {
     Container,
     ListView,
     Modal,
-    Pager,
     SelectInput,
     Table,
     TextInput,
@@ -23,6 +22,7 @@ import {
     isNotDefined,
 } from '@togglecorp/fujs';
 
+import Pager from '#components/Pager';
 import {
     type HomeExternalDashboardsQuery,
     type HomeExternalDashboardsQueryVariables,

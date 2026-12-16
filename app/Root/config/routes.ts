@@ -156,12 +156,14 @@ const createResources: RouteConfig = {
     path: '/capacity-and-resources/new',
     load: () => import('#views/CapacityAndResources/CapacityAndResourcesForm'),
     visibility: 'is-authenticated',
+    allowedRoles: SUPER_ADMIN_ROLES,
 };
 
 const editResources: RouteConfig = {
     path: '/capacity-and-resources/:id/edit',
     load: () => import('#views/CapacityAndResources/CapacityAndResourcesForm'),
     visibility: 'is-authenticated',
+    allowedRoles: SUPER_ADMIN_ROLES,
 };
 
 const resourceDashboards: RouteConfig = {

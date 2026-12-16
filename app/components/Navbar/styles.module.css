@@ -11,6 +11,10 @@
         display: none;
         flex-shrink: 0;
     }
+
+    .user-menu svg {
+        pointer-events: none;
+    }
 }
 
 @media (width <= 40rem) {

@@ -65,6 +65,7 @@ function RegionSearchMultiSelectInput<const NAME>(
     const { user } = use(UserContext);
     const [opened, setOpened] = useState(false);
     const [selectAllRequested, setSelectAllRequested] = useState(false);
+    const [searchText, setSearchText] = useState<string | undefined>();
     const selectAllPendingRef = useRef(false);
 
     const variables = useMemo(() => ({
@@ -77,10 +78,11 @@ function RegionSearchMultiSelectInput<const NAME>(
         variables,
     });
 
-    const regionOptions = useMemo(
-        () => adminAreasData?.adminAreas?.results ?? [],
-        [adminAreasData?.adminAreas?.results],
-    );
+    const regionOptions = useMemo(() => {
+        const search = searchText?.trim().toLowerCase() ?? '';
+        return (adminAreasData?.adminAreas?.results ?? [])
+            .filter((item) => item.name.toLowerCase().includes(search));
+    }, [adminAreasData?.adminAreas?.results, searchText]);
 
     const selectAll = useCallback(() => {
         const allIds = regionOptions.map(idSelector);
@@ -128,6 +130,7 @@ function RegionSearchMultiSelectInput<const NAME>(
             onChange={onChange}
             onOptionsChange={onOptionsChange}
             searchOptions={regionOptions}
+            onSearchValueChange={setSearchText}
             keySelector={idSelector}
             labelSelector={nameSelector}
             onShowDropdownChange={setOpened}

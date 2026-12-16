@@ -55,8 +55,10 @@ import routes from '#root/config/routes';
 import {
     formErrorMessage,
     getErrorMessage,
+    getToday,
     keySelector,
     labelSelector,
+    notFutureDateCondition,
     omitKeys,
     transformToFormError,
 } from '#utils/common';
@@ -94,6 +96,7 @@ function getDocumentSchema(isEditing: boolean): FormSchema {
             coverImage: {},
             publishedAt: {
                 required: true,
+                validations: [notFutureDateCondition],
             },
         }),
     };
@@ -363,6 +366,7 @@ function DocumentsForm() {
                 >
                     <DateInput
                         name="publishedAt"
+                        max={getToday()}
                         value={value.publishedAt}
                         onChange={setFieldValue}
                         error={error?.publishedAt}

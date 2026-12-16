@@ -1,5 +1,4 @@
 import {
-    use,
     useCallback,
     useEffect,
     useMemo,
@@ -38,7 +37,6 @@ import EmbedPreview from '#components/EmbedPreview';
 import FileInput from '#components/FileInput';
 import NonFieldError from '#components/NonFieldError';
 import RegionSelectInput from '#components/RegionSelectInput';
-import UserContext from '#contexts/UserContext';
 import {
     AdminAreaLevel,
     ReportContentType,
@@ -57,10 +55,12 @@ import useRouting from '#hooks/useRouting';
 import {
     formErrorMessage,
     getErrorMessage,
+    getToday,
     idSelector,
     keySelector,
     labelSelector,
     nameSelector,
+    notFutureDateCondition,
     omitKeys,
     safeUrlCondition,
     transformToFormError,
@@ -84,7 +84,6 @@ function getReportSchema(isEditing: boolean): FormSchema {
                 description: {},
                 coverImage: {},
                 disasterType: {},
-                owner: {},
                 region: {},
                 reportType: {
                     required: true,
@@ -97,6 +96,7 @@ function getReportSchema(isEditing: boolean): FormSchema {
                 },
                 publishedAt: {
                     required: true,
+                    validations: [notFutureDateCondition],
                 },
             };
 
@@ -143,8 +143,6 @@ function DataAndReportsForm() {
     const alert = useAlert();
 
     const isEditing = isDefined(id);
-
-    const { user } = use(UserContext);
 
     const reportSchema = useMemo(() => getReportSchema(isEditing), [isEditing]);
 
@@ -264,13 +262,6 @@ function DataAndReportsForm() {
     }, [navigate]);
 
     const error = getErrorObject(formError);
-
-    useEffect(() => {
-        if (isEditing || isNotDefined(user?.fullName)) {
-            return;
-        }
-        setFieldValue(user.fullName, 'owner');
-    }, [isEditing, user?.fullName, setFieldValue]);
 
     useEffect(() => {
         if (isNotDefined(detailData?.report)) {
@@ -433,18 +424,6 @@ function DataAndReportsForm() {
                         </InputSection>
                     )}
                     <InputSection
-                        title="Owner"
-                        description="Enter the owner of the report"
-                    >
-                        <TextInput
-                            name="owner"
-                            value={value.owner}
-                            onChange={setFieldValue}
-                            error={error?.owner}
-                            disabled={pending}
-                        />
-                    </InputSection>
-                    <InputSection
                         title="Region"
                         description="Select the region"
                     >
@@ -498,6 +477,7 @@ function DataAndReportsForm() {
                     >
                         <DateInput
                             name="publishedAt"
+                            max={getToday()}
                             value={value.publishedAt}
                             onChange={setFieldValue}
                             error={error?.publishedAt}

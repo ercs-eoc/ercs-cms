@@ -33,15 +33,6 @@ function TeamMembersFilters(props: Props) {
     return (
         <>
             <RegionSearchMultiSelectInput
-                name="woredas"
-                placeholder="Woredas"
-                level={AdminAreaLevel.Woreda}
-                value={value.woredas}
-                onOptionsChange={setTeamMemberOptions}
-                options={teamMemberOptions}
-                onChange={onChange}
-            />
-            <RegionSearchMultiSelectInput
                 name="regions"
                 placeholder="Regions"
                 level={AdminAreaLevel.Region}

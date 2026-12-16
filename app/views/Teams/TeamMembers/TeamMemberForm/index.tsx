@@ -66,7 +66,9 @@ const TeamSchema: FormSchema = {
         team: {
             required: true,
         },
-        sex: {},
+        sex: {
+            required: true,
+        },
         position: {
             required: true,
             defaultValue: '',
@@ -74,6 +76,7 @@ const TeamSchema: FormSchema = {
         region: {
             required: true,
         },
+        // NOTE: woreda input hidden; kept in payload until backend removes it
         woreda: {},
         training: {},
         fieldOfStudy: {},
@@ -260,6 +263,7 @@ function TeamMemberForm() {
                 <InputSection
                     title="Sex"
                     description="Enter the sex of the member"
+                    withAsteriskOnTitle
                 >
                     <SelectInput
                         name="sex"
@@ -297,19 +301,6 @@ function TeamMemberForm() {
                         value={value.region}
                         onChange={setFieldValue}
                         error={error?.region}
-                        disabled={pending}
-                    />
-                </InputSection>
-                <InputSection
-                    title="Woreda"
-                    description="Select the woreda"
-                >
-                    <RegionSelectInput
-                        name="woreda"
-                        level={AdminAreaLevel.Woreda}
-                        value={value.woreda}
-                        onChange={setFieldValue}
-                        error={error?.woreda}
                         disabled={pending}
                     />
                 </InputSection>

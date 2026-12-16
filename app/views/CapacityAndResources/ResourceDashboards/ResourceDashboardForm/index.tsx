@@ -10,7 +10,6 @@ import {
     Container,
     InputSection,
     ListView,
-    NumberInput,
     RadioInput,
     TextArea,
     TextInput,
@@ -76,7 +75,6 @@ const dashboardSchema: FormSchema = {
         },
         description: {},
         region: {},
-        order: {},
         isActive: {},
     }),
 };
@@ -299,18 +297,6 @@ function ResourceDashboardForm() {
                             value={value.region}
                             onChange={setFieldValue}
                             error={error?.region}
-                            disabled={pending}
-                        />
-                    </InputSection>
-                    <InputSection
-                        title="Order"
-                        description="Enter the order in which the dashboard should appear"
-                    >
-                        <NumberInput
-                            name="order"
-                            value={value.order}
-                            onChange={setFieldValue}
-                            error={error?.order}
                             disabled={pending}
                         />
                     </InputSection>

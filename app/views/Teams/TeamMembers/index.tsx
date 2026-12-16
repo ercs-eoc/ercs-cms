@@ -12,7 +12,6 @@ import {
     Button,
     Container,
     ListView,
-    Pager,
     Table,
 } from '@ifrc-go/ui';
 import {
@@ -24,6 +23,7 @@ import { isDefined } from '@togglecorp/fujs';
 
 import BulkImportModal from '#components/BulkImportModal';
 import EditDeleteActions, { type Props as EditDeleteActionsProps } from '#components/EditDeleteActions';
+import Pager from '#components/Pager';
 import {
     AdminAreaLevel,
     type TeamMemberFilter,
@@ -49,7 +49,6 @@ type TeamMembersListItem = NonNullable<NonNullable<TeamMembersQuery['teamMembers
 const defaultFilter: TeamMemberFilter = {
     search: undefined,
     regions: undefined,
-    woredas: undefined,
 };
 
 function TeamMembers() {
@@ -86,7 +85,6 @@ function TeamMembers() {
                 teamId: id,
                 search: filter.search,
                 regions: filter.regions?.length === 0 ? undefined : filter.regions,
-                woredas: filter.woredas?.length === 0 ? undefined : filter.woredas,
             },
             pagination: {
                 limit,

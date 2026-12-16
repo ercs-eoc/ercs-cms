@@ -21,6 +21,7 @@ import useRouting, { type RoutesMap } from '#hooks/useRouting';
 import {
     ADMIN_ROLES,
     hasRole,
+    SUPER_ADMIN_ROLES,
 } from '#utils/permissions';
 
 export interface Props {
@@ -34,6 +35,7 @@ export interface Props {
     deleteHeading?: string;
     deleteMessage?: ReactNode;
     withoutDelete?: boolean;
+    superAdminOnly?: boolean;
 }
 
 const deleteCopy = {
@@ -61,6 +63,7 @@ function EditDeleteActions(props: Props) {
         deleteHeading,
         deleteMessage,
         withoutDelete,
+        superAdminOnly,
     } = props;
 
     const { user } = use(UserContext);
@@ -97,14 +100,17 @@ function EditDeleteActions(props: Props) {
     }, [onDelete, deleteId]);
 
     const canDelete = !withoutDelete && hasRole(user?.role, ADMIN_ROLES);
+    const restricted = superAdminOnly && !hasRole(user?.role, SUPER_ADMIN_ROLES);
+    const restrictedTitle = 'Only Super Admin can manage this record';
 
     return (
         <TableActions>
             <Button
                 name={undefined}
                 onClick={handleEditClick}
-                title="Edit"
+                title={restricted ? restrictedTitle : 'Edit'}
                 styleVariant="action"
+                disabled={restricted}
             >
                 <EditTwoLineIcon />
             </Button>
@@ -112,8 +118,9 @@ function EditDeleteActions(props: Props) {
                 <Button
                     name={undefined}
                     onClick={handleDeleteClick}
-                    title={copy.actionLabel}
+                    title={restricted ? restrictedTitle : copy.actionLabel}
                     styleVariant="action"
+                    disabled={restricted}
                 >
                     <DeleteBinLineIcon />
                 </Button>

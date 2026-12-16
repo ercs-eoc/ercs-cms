@@ -102,7 +102,7 @@ function ResourceDashboards() {
     }), [limit, offset, filter, id]);
 
     const [, deleteResourceDashboard] = useDeleteResourceDashboardMutation();
-    const [{ fetching, data }, reExecuteQuery] = useResourceDashboardsQuery({
+    const [{ fetching, data, stale }, reExecuteQuery] = useResourceDashboardsQuery({
         variables: queryVariables,
         pause: isNotDefined(id),
     });
@@ -237,6 +237,7 @@ function ResourceDashboards() {
                         itemsCount={data?.externalDashboards?.totalCount ?? 0}
                         maxItemsPerPage={limit}
                         onActivePageChange={setPage}
+                        stale={stale}
                     />
                 </ListView>
             )}

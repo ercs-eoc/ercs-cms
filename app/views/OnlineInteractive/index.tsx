@@ -73,7 +73,7 @@ function OnlineInteractive() {
     }), [limit, offset, filter]);
 
     const [
-        { fetching, data },
+        { fetching, data, stale },
         reExecuteQuery,
     ] = useOnlineInteractivesQuery({ variables: queryVariables });
     const [, deleteOnlineInteractive] = useDeleteOnlineInteractiveMutation();
@@ -170,6 +170,7 @@ function OnlineInteractive() {
                     itemsCount={data?.reports?.totalCount ?? 0}
                     maxItemsPerPage={limit}
                     onActivePageChange={setPage}
+                    stale={stale}
                 />
             )}
         >

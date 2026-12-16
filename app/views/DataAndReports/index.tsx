@@ -89,7 +89,9 @@ function DataAndReports() {
         },
     }), [limit, offset, filter]);
 
-    const [{ fetching, data }, reExecuteQuery] = useReportsQuery({ variables: queryVariables });
+    const [{ fetching, data, stale }, reExecuteQuery] = useReportsQuery({
+        variables: queryVariables,
+    });
     const [, deleteReport] = useDeleteReportMutation();
 
     const thematicAreaMap = useMemo(() => (
@@ -230,6 +232,7 @@ function DataAndReports() {
                     itemsCount={data?.reports?.totalCount ?? 0}
                     maxItemsPerPage={limit}
                     onActivePageChange={setPage}
+                    stale={stale}
                 />
             )}
         >

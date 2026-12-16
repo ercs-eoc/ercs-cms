@@ -87,7 +87,7 @@ function Home() {
     }), [limit, offset, filter.page, filter.search]);
 
     const [
-        { fetching: dashboardsPending, data },
+        { fetching: dashboardsPending, data, stale },
         reExecuteMainQuery,
     ] = useHomeExternalDashboardsQuery({
         variables: queryVariables,
@@ -287,6 +287,7 @@ function Home() {
                         itemsCount={data?.externalDashboards?.totalCount ?? 0}
                         maxItemsPerPage={limit}
                         onActivePageChange={setPage}
+                        stale={stale}
                     />
                 )}
             >

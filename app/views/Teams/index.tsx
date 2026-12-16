@@ -89,7 +89,9 @@ function Teams() {
         },
     }), [limit, offset, filter]);
 
-    const [{ fetching, data }, reExecuteQuery] = useTeamsQuery({ variables: queryVariables });
+    const [{ fetching, data, stale }, reExecuteQuery] = useTeamsQuery({
+        variables: queryVariables,
+    });
     const [, deleteTeam] = useDeleteTeamMutation();
 
     const tableData: TeamsListItem[] = useMemo(() => (
@@ -186,6 +188,7 @@ function Teams() {
                     itemsCount={data?.teams.totalCount ?? 0}
                     maxItemsPerPage={limit}
                     onActivePageChange={setPage}
+                    stale={stale}
                 />
             )}
             headerActions={canManageTeams && (

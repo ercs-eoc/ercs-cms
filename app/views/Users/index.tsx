@@ -116,7 +116,7 @@ function UsersList() {
         },
     }), [limit, offset, filter]);
 
-    const [{ fetching, data }, reExecuteQuery] = useUsersQuery({
+    const [{ fetching, data, stale }, reExecuteQuery] = useUsersQuery({
         variables: queryVariables,
     });
     const [, deleteUser] = useDeleteUserMutation();
@@ -248,6 +248,7 @@ function UsersList() {
                     itemsCount={data?.users.totalCount ?? 0}
                     maxItemsPerPage={pageSize}
                     onActivePageChange={setPage}
+                    stale={stale}
                 />
             )}
         >

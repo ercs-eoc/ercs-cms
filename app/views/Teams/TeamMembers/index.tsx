@@ -79,7 +79,7 @@ function TeamMembers() {
     const regionMap = useRegionMap(AdminAreaLevel.Region);
 
     const [, deleteTeamMember] = useDeleteTeamMemberMutation();
-    const [{ fetching, data }, reExecuteQuery] = useTeamMembersQuery({
+    const [{ fetching, data, stale }, reExecuteQuery] = useTeamMembersQuery({
         variables: {
             filters: {
                 teamId: id,
@@ -199,6 +199,7 @@ function TeamMembers() {
                     itemsCount={data?.teamMembers.totalCount ?? 0}
                     maxItemsPerPage={limit}
                     onActivePageChange={setPage}
+                    stale={stale}
                 />
             )}
             headerActions={(

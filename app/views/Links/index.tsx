@@ -95,7 +95,7 @@ function Links() {
         },
     }), [limit, offset, filter, activeTab]);
 
-    const [{ fetching, data }, reExecuteQuery] = useLinksQuery(
+    const [{ fetching, data, stale }, reExecuteQuery] = useLinksQuery(
         { variables: queryVariables },
     );
 
@@ -245,6 +245,7 @@ function Links() {
                         itemsCount={data?.publicLinks.totalCount ?? 0}
                         maxItemsPerPage={limit}
                         onActivePageChange={setPage}
+                        stale={stale}
                     />
                 )}
                 headerActions={(

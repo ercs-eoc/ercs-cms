@@ -85,7 +85,7 @@ function CapacityAndResourcesList() {
     }), [limit, offset, filter]);
 
     const [, deleteCapacityAndResource] = useDeleteCapacityAndResourceMutation();
-    const [{ fetching, data }, reExecuteQuery] = useCapacityAndResourcesQuery({
+    const [{ fetching, data, stale }, reExecuteQuery] = useCapacityAndResourcesQuery({
         variables: queryVariables,
     });
 
@@ -196,6 +196,7 @@ function CapacityAndResourcesList() {
                     itemsCount={data?.capacityAndResources?.totalCount ?? 0}
                     maxItemsPerPage={limit}
                     onActivePageChange={setPage}
+                    stale={stale}
                 />
             )}
         >

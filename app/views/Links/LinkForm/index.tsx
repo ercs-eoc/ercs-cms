@@ -49,6 +49,7 @@ import {
     getErrorMessage,
     keySelector,
     labelSelector,
+    safeUrlCondition,
     transformToFormError,
 } from '#utils/common';
 
@@ -65,6 +66,7 @@ const LinkSchema: FormSchema = {
         url: {
             required: true,
             requiredValidation: requiredStringCondition,
+            validations: [safeUrlCondition],
         },
         linkType: {
             required: true,
@@ -245,6 +247,7 @@ function LinkForm() {
                 <InputSection
                     title="Link"
                     description="Enter the link for the title"
+                    withAsteriskOnTitle
                 >
                     <TextInput
                         name="url"
@@ -256,6 +259,7 @@ function LinkForm() {
                 <InputSection
                     title="Link Type"
                     description="Choose the Link type is internal or external"
+                    withAsteriskOnTitle
                 >
                     <RadioInput
                         name="linkType"

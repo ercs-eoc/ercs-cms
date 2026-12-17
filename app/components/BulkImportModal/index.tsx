@@ -83,6 +83,10 @@ function getIncorrectMessage(header: string, value: string, rowNumber: number) {
     return `The data in "${header}" is incorrect ("${value}"), please check row ${rowNumber}`;
 }
 
+function getDuplicateEmailMessage(email: string, rowNumbers: number[]) {
+    return `The email "${email}" is used more than once, please check rows ${rowNumbers.join(', ')}`;
+}
+
 type ValidationResult =
     | { errors: string[]; members?: never }
     | { errors?: never; members: TeamMemberCreateInput[] };
@@ -124,6 +128,7 @@ function validateRows(rows: Row[], context: ValidationContext): ValidationResult
 
     const errors: string[] = [];
     const members: TeamMemberCreateInput[] = [];
+    const rowNumbersByEmail = new Map<string, number[]>();
 
     dataRows.forEach((row, rowIndex) => {
         const rowNumber = rowIndex + 2;
@@ -146,6 +151,11 @@ function validateRows(rows: Row[], context: ValidationContext): ValidationResult
                 errors.push(getMissingMessage(columns[field.name].header, rowNumber));
             }
         });
+
+        if (values.email !== '') {
+            const email = values.email.toLowerCase();
+            rowNumbersByEmail.set(email, [...(rowNumbersByEmail.get(email) ?? []), rowNumber]);
+        }
 
         if (values.email !== '' && isDefined(emailCondition(values.email))) {
             errors.push(getIncorrectMessage(columns.email.header, values.email, rowNumber));
@@ -174,6 +184,12 @@ function validateRows(rows: Row[], context: ValidationContext): ValidationResult
             sex,
             region,
         });
+    });
+
+    rowNumbersByEmail.forEach((rowNumbers, email) => {
+        if (rowNumbers.length > 1) {
+            errors.push(getDuplicateEmailMessage(email, rowNumbers));
+        }
     });
 
     if (errors.length > 0) {

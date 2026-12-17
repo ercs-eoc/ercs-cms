@@ -11,7 +11,8 @@
     "typecheck": "tsc",
     "lint:css": "stylelint \"./app/**/*.css\"",
     "prelint": "pnpm generate:type",
-    "generate:type": "graphql-codegen --require dotenv/config --config codegen.ts"
+    "generate:type": "graphql-codegen --require dotenv/config --config codegen.ts",
+    "release": "./scripts/release.sh"
   },
   "dependencies": {
     "@ifrc-go/icons": "^2.0.1",
